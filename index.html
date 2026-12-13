@@ -328,7 +328,7 @@ html{scroll-padding-top:100px}
   <div class="wrap">
     <div class="kicker">Fan-made online co-op mod</div>
     <h1>Co-op Roadmap</h1>
-    <p class="lede">In v0.5.x, P1 hosts the world. In v0.5.x-b, a third copy on P1’s PC would run it for both players. The player-hosted game stays the default and fallback until the new setup passes testing.</p>
+    <p class="lede">A third copy of Little Noah on P1’s PC runs the world for both players, with no graphics and nobody at its controls. Each player plays in their own game. The milestones are v0.5.0-b to v0.5.6-b.</p>
     <div class="stats">
       <div class="stat"><b id="progress">...</b><span id="track-label">v0.5.x-b milestones done</span></div>
       <div class="stat"><b>10</b><span>Rules decided</span></div>
@@ -339,10 +339,6 @@ html{scroll-padding-top:100px}
 </header>
 <div class="route">
   <div class="wrap">
-    <div class="tracks" role="group" aria-label="Milestone map">
-      <button type="button" aria-pressed="true">v0.5.x-b · Third instance</button>
-      <button type="button" aria-pressed="false">v0.5.x · Fallback</button>
-    </div>
     <div id="map" role="group" aria-label="Select a milestone"></div>
     <div class="detail" aria-live="polite"></div>
   </div>
@@ -351,10 +347,10 @@ html{scroll-padding-top:100px}
 <section class="band" id="plan">
   <div class="wrap">
     <div class="chapter"><h2>Development plan</h2>
-    <p class="sub">Read each column from top to bottom. The -b milestones track the third instance separately. Test shared features on both tracks. D numbers refer to the rules below.</p></div>
+    <p class="sub">Read each column from top to bottom. D numbers refer to the rules below.</p></div>
     <aside class="trial" id="server" aria-labelledby="trial-title">
-      <div class="trial-title"><h3 id="trial-title">v0.5.x-b · Can a third copy run the world?</h3><strong>Prototype</strong></div>
-      <p>P1’s PC would run two copies of Little Noah, one playable and one without graphics. P2 would run one playable copy on their own PC. If P1’s PC goes offline, the shared run must wait for it to return. <b>Keep v0.5.x as the default and fallback. Require a full stage and successful recovery on two PCs before switching.</b></p>
+      <div class="trial-title"><h3 id="trial-title">v0.5.x-b · A third copy runs the world</h3><strong>The plan</strong></div>
+      <p>P1’s PC would run two copies of Little Noah, one playable and one without graphics. P2 would run one playable copy on their own PC. If P1’s PC goes offline, the shared run must wait for it to return. <b>Require a full stage and successful recovery on two PCs before release.</b></p>
       <p><b>v0.5.0-b · Two local tests passed, rerun on 14 December with evidence in the repo.</b> Steam accepted the anonymous server alongside P1. A fresh server reached town and the first regular dungeon, then reloaded its own save. The tests ran separately on one PC. The milestone remains open.</p>
       <details><summary>Steam test · Login and messages passed (rerun with evidence)</summary><p><b>Rerun 14 December:</b> <code>SpacewarTest/Scenarios/Test-SteamServer.ps1</code>. Under App ID 1883260, an anonymous game server and P1&#8217;s signed-in Steam client exchanged messages both ways in both startup orders. The server stayed signed in for 10 seconds after P1&#8217;s client closed. These were two small test programs using the game&#8217;s own Steam library, not full game copies. Evidence: <code>SpacewarTest/Evidence/v0.5.0-b-steam/</code>.</p>
         <p>We ran two isolated copies under Little Noah’s Steam App ID 1883260. P1 signed in as a player and the headless copy signed in as an anonymous game server. Both startup orders worked without an extra player account.</p>
@@ -372,7 +368,7 @@ html{scroll-padding-top:100px}
           <dt>P1 · Host a lobby</dt><dd>Choose settings and click once. The launcher checks the build, starts an isolated server on P1’s PC and waits for it to report ready. For a new run, initialize a fresh server profile with the world data needed from P1. For a returning session, load its own checkpoint. Then it opens P1’s game, connects locally and asks it to create a two-player friends-only Steam lobby. Show the lobby ID once the connection works.</dd>
           <dt>P2 · Join friend</dt><dd>Paste P1’s lobby ID into the launcher on the second PC. Open one game, check the session version and connect to the server through Steam. Direct invites come later in v0.5.6-b.</dd>
           <dt>Steam server identity · Local login passed</dt><dd>Test whether the lobby can direct both players to the anonymous server while keeping both human slots available. Steam would handle connections. The simulation and checkpoints stay on P1’s PC.</dd>
-          <dt>If startup fails</dt><dd>Explain which step failed. Stop only the failed attempt’s processes. Offer Retry or a new v0.5.x lobby. Preserve any saved session for recovery.</dd>
+          <dt>If startup fails</dt><dd>Explain which step failed. Stop only the failed attempt’s processes. Offer Retry. Preserve any saved session for recovery.</dd>
         </dl>
       </details>
       <details><summary>What happens if someone disconnects?</summary>
@@ -391,14 +387,9 @@ html{scroll-padding-top:100px}
         <dl>
           <dt>Session owner (P1)</dt><dd>Creates the lobby, chooses settings, invites P2 and leads while alive. A surviving P2 can lead when P1 is down. Leadership changes who requests an exit, never who simulates the world.</dd>
           <dt>Both players</dt><dd>Each controls their own Noah, camera, movement, attacks, Lilliputs and inventory. Keep local hit feedback, damage to each Noah and individual saves. Send actions, hit reports and relevant bonuses with a stable player ID. Show the correct skin, party, HP, names and effects on both screens.</dd>
-          <dt>World simulation</dt><dd>One process owns the session ID, phase sequence, seed, dungeon, stage, room, triggers, enemies, challenges, drops and reward records. It validates requests from both players. The prototype assigns that work to the server. The fallback keeps it in P1’s game.</dd>
+          <dt>World simulation</dt><dd>One process owns the session ID, phase sequence, seed, dungeon, stage, room, triggers, enemies, challenges, drops and reward records. It validates requests from both players. The server does this work.</dd>
           <dt>Launcher and connection</dt><dd>Keep two human slots. Start and stop the background copy separately with an isolated save and matching build. Test a local link for P1 and a Steam connection for P2. Track the server separately from P1’s game. Distinguish a lost client from a lost server connection.</dd>
         </dl>
-      </details>
-      <details><summary>When would we switch?</summary>
-        <p>Compare the same scenarios on the current build and on two playable clients plus one headless server. Record the build, seed, expected outcome, both windows, all process logs and both saves. Repeat with delayed, lost and interrupted updates. Compare CPU, memory and responsiveness during a boss fight.</p>
-        <p>Require the v0.5.3-b checks for two players, combat, room changes, rewards and session recovery to pass together. Repeat on separate PCs over Steam before making the server the default. An unexpected crash, failed restore, missing evidence, duplicate reward or stranded player blocks the switch.</p>
-        <p>If a check fails, keep developing on the player-hosted setup. Offer that mode for new sessions if the server cannot start. Never run two world simulations for one session or silently switch during a run. Keep mirrored waves unless the separate spawning checks also pass.</p>
       </details>
     </aside>
     <div class="filters" role="group" aria-label="Show work by area">
@@ -471,20 +462,12 @@ const serverMiles=[
 const serverNotes=[
  'Local Steam login, message exchange and an independent dungeon reload passed, rerun with evidence on 14 December. Next, combine them and start a playable world without test commands or a copy of P1’s save.',
  'Host a lobby starts the server and P1’s game. Join friend connects P2 from a second PC. Test the lobby ID and both player identities.',
- 'Match the fallback across room changes, enemy targeting, damage, deaths and loot. Compare both clients with the server log.',
- 'Complete a full stage, including a boss, payouts and a return to town. Test live reconnect, internet loss and restore after restart on two PCs over Steam before deciding whether to switch.',
+ 'Check room changes, enemy targeting, damage, deaths and loot on both clients. Compare both clients with the server log.',
+ 'Complete a full stage, including a boss, payouts and a return to town. Test live reconnect, internet loss and restore after restart on two PCs over Steam before release.',
  'Let the survivor lead while the server continues the fight. Verify revivals and shared defeat.',
  'Extend recovery to new arrivals and spectators. Join the current room with the correct party, health and reward history.',
  'Join by Steam invite and verify that a recreated lobby routes players to the restored session.'
 ];
-const fallbackMiles=[
- {v:'v0.5.0',t:'Game tracking',s:'done'},
- {v:'v0.5.1',t:'Session tracking',s:'done'},
- {v:'v0.5.2',t:'Room transitions',s:'paused',implemented:true},
- {v:'v0.5.3',t:'Run sync',s:'next'},
- {v:'v0.5.4',t:'Downed players',s:'later'},
- {v:'v0.5.5',t:'Rejoin',s:'later'},
- {v:'v0.5.6',t:'Steam invites',s:'later'}];
 
 const work={
  now:[
@@ -495,26 +478,26 @@ const work={
  next:[
   {a:'test',h:'v0.5.1-b · Host a lobby and Join friend',d:['D7'],p:'Test the launcher on two PCs. P1 starts the server first, then the local client and lobby. P2 needs only the lobby ID and one game.',l:['Check the ready signal, separate saves, matching versions and one server per session','Test a failed launch, a repeated click and an occupied session. Retry without overwriting a checkpoint or starting duplicate servers']},
   {a:'sync',h:'v0.5.1-b · Connect two clients to one server',d:['D7'],p:'Launch three isolated processes. Give each human one stable identity and one character. The background copy must never count as a third player.',l:['Separate Steam lobby ownership from world control and route messages to the right client','Check skins, movement, attacks, party, HP and effects in both directions','Have P2 join through Steam on a second PC. Close P1’s game, verify that P2 can still play, then reverse the test. Pause if the server becomes unreachable']},
-  {a:'play',h:'v0.5.2-b · Combat and room changes',d:['D9'],p:'Check room transitions and combat on both clients. Measure whether enemies target P2 today (Q6). On the prototype, let each player approach alone. Both must attract enemies, and the inactive Noah must never attract them.',l:['Target the nearest living player. A hit briefly draws attention to the attacker','Test equal distances, switching targets and losing a target. Tune the duration']},
-  {a:'test',h:'Test enemy spawning separately',d:[],p:'Compare mirrored waves with a single source of spawns. Test P1 as the source on the fallback and the server as the source in the prototype.',l:['Check ordinary enemies, fliers and a boss with repeated summons. Trigger waves from either player','Disable independent spawns on receiving clients. Match each live ID, type and HP after spawns, summons and hits','Check movement, deaths and loot. After a clear, every process must report zero living enemies','Missing IDs, duplicates or incomplete reports block a pass. Repeat after integration']},
-  {a:'sync',h:'v0.5.3 / v0.5.2-b · Enemy AI and combat',d:['D9'],p:'Only the process running the world decides enemy actions. Keep P1 in charge on the current build. Repeat on the server candidate with both clients receiving updates.',l:['Check the first spawn, room changes and a one-second interruption. Clients must wait and catch up without starting their own AI','Validate hits from either player and their Lilliputs once. Reconcile HP, attacks, status effects, kills and drops','Adopt single-source spawning only after the separate replication test passes. Recheck the integrated build']},
-  {a:'play',h:'v0.5.3 / v0.5.3-b · Synchronize runs',d:['D5'],p:'Use one seed, phase sequence and room address. Check three consecutive runs including a clear and a failure. Neither player should be stranded after the tutorial, on the world map or at results.',l:['Validate the leader’s exit request. Check gathering, summon stones, door locks, challenge results and room clears','Handle events, breakables and falls for each player. A player’s own extra life keeps the run open','Return both to town only after a confirmed outcome']},
-  {a:'econ',h:'v0.5.3 / v0.5.3-b · Save both payouts',d:['D3'],p:'Record each award by run and player. Each client applies its own rewards to its own profile. The background copy never claims progression.',l:['Check KeepGold, mana conversion and individual bonuses on clear and failure','Never pay on a self-revival. Reload both saves and verify exactly one payout each']},
+  {a:'play',h:'v0.5.2-b · Combat and room changes',d:['D9'],p:'Check room transitions and combat on both clients. Measure whether enemies target P2 today (Q6). Let each player approach alone. Both must attract enemies, and the inactive Noah must never attract them.',l:['Target the nearest living player. A hit briefly draws attention to the attacker','Test equal distances, switching targets and losing a target. Tune the duration']},
+  {a:'test',h:'Test enemy spawning separately',d:[],p:'Compare mirrored waves with the server as the single source of spawns.',l:['Check ordinary enemies, fliers and a boss with repeated summons. Trigger waves from either player','Disable independent spawns on receiving clients. Match each live ID, type and HP after spawns, summons and hits','Check movement, deaths and loot. After a clear, every process must report zero living enemies','Missing IDs, duplicates or incomplete reports block a pass. Repeat after integration']},
+  {a:'sync',h:'v0.5.2-b · Enemy AI and combat',d:['D9'],p:'Only the server decides enemy actions. Both clients receive its updates.',l:['Check the first spawn, room changes and a one-second interruption. Clients must wait and catch up without starting their own AI','Validate hits from either player and their Lilliputs once. Reconcile HP, attacks, status effects, kills and drops','Adopt single-source spawning only after the separate replication test passes. Recheck the integrated build']},
+  {a:'play',h:'v0.5.3-b · Synchronize runs',d:['D5'],p:'Use one seed, phase sequence and room address. Check three consecutive runs including a clear and a failure. Neither player should be stranded after the tutorial, on the world map or at results.',l:['Validate the leader’s exit request. Check gathering, summon stones, door locks, challenge results and room clears','Handle events, breakables and falls for each player. A player’s own extra life keeps the run open','Return both to town only after a confirmed outcome']},
+  {a:'econ',h:'v0.5.3-b · Save both payouts',d:['D3'],p:'Record each award by run and player. Each client applies its own rewards to its own profile. The background copy never claims progression.',l:['Check KeepGold, mana conversion and individual bonuses on clear and failure','Never pay on a self-revival. Reload both saves and verify exactly one payout each']},
   {a:'sync',h:'Smooth movement on each client',d:[],p:'Blend recent enemy positions to handle uneven updates. Fix HP flicker after a hit and check fliers near ledges. Compare both screens under latency.'},
   {a:'test',h:'Three-process test setup',d:[],p:'Extend the test scripts to launch, film and stop the server copy alongside both games, each with its own profile. Collect the server log and all three saves with every run.',l:['Start the server first, report when it is ready, and stop only that test\'s processes','Check that P1\'s save is never touched by the server']},
   {a:'test',h:'Expand test commands',d:[],p:'Jump to a chosen room, spawn a specific enemy, freeze or clear a room, list and grant passives, items and gold. Compare enemy IDs across all processes.'},
   {a:'econ',h:'Check individual loot rewards',d:['D4'],p:'One process places chests and decides pickup ownership. Race both players for the same ordinary drop. Two identical drops must remain distinct.',l:['Test normal, rare, super rare and large chests','List boss, quest and key item IDs. Verify one grant per player in either order','Check locked chests, key spending and shop purchases separately']},
   {a:'econ',h:'Gold and loot passives',d:['D10'],p:'Count coins and the town chicken once. Use the agreed 50/50 split before applying individual bonuses. Check pickups far from P1 and keep wallets separate.',l:['Use each player’s GoldUp, no-hit chest bonus (+100 to each qualifying wearer) and low-HP herb independently','Check starting keys, mana sharing, shop discounts and conversions. Never use a dummy profile’s bonuses']},
   {a:'sync',h:'v0.5.3-b · Save and recover a session',d:['D3','D8'],p:'Save periodic checkpoints on P1’s PC and at room changes and payouts. Keep the previous valid copy until the new one is safely written. Keep server state separate from both personal saves.',l:['Store the session ID, build, seed, room, enemies, player IDs, inventories, progress and reward history','Rejoin a live server first. If it stopped, offer Resume session and verify the checkpoint before loading. Reject incompatible or damaged saves safely','Restore the same session even if Steam assigns a new lobby ID. Show the new ID to P1 and let P2 reconnect to their own slot']},
-  {a:'test',h:'v0.5.3-b · Interrupt and resume',d:['D3','D8'],p:'The single-profile reload passed (rerun with evidence). Now restore both players after each client closes, P1 loses internet, the server crashes or P1 restarts the PC. Compare both screens, process logs, checkpoints and player saves.',l:['Interrupt combat, a room change and a payout. Reconnect twice and verify both clients agree without duplicate loot, rewards or players','Test an interrupted checkpoint write and recovery from the prior valid copy. Show how much progress was lost','Verify End session saves and shuts down cleanly. Never switch an active run to the fallback automatically']},
-  {a:'test',h:'v0.5.3-b · Full-stage comparison',d:['D3','D5'],p:'After combat, run sync and recovery pass, play a full stage on both setups. Move both players through rooms, fight a boss, distribute loot and return to town. Repeat with P1 and P2 taking turns triggering encounters.',l:['Test a disconnect during combat and around a payout. Check that each player receives only what they earned','If the prototype stalls, continue v0.5.3 with P1 running the world. Keep this build available for comparison']}],
+  {a:'test',h:'v0.5.3-b · Interrupt and resume',d:['D3','D8'],p:'The single-profile reload passed (rerun with evidence). Now restore both players after each client closes, P1 loses internet, the server crashes or P1 restarts the PC. Compare both screens, process logs, checkpoints and player saves.',l:['Interrupt combat, a room change and a payout. Reconnect twice and verify both clients agree without duplicate loot, rewards or players','Test an interrupted checkpoint write and recovery from the prior valid copy. Show how much progress was lost','Verify End session saves and shuts down cleanly']},
+  {a:'test',h:'v0.5.3-b · Full-stage test',d:['D3','D5'],p:'After combat, run sync and recovery pass, play a full stage. Move both players through rooms, fight a boss, distribute loot and return to town. Repeat with P1 and P2 taking turns triggering encounters.',l:['Test a disconnect during combat and around a payout. Check that each player receives only what they earned','Measure CPU, memory and responsiveness on P1’s PC during a boss fight']}],
  later:[
-  {a:'play',h:'v0.5.4 / v0.5.4-b · Downed players',d:['D1','D2','D5'],p:'Resolve both players’ own extra lives first. A downed player spectates the survivor and returns once after the next boss clear.',l:['Let the survivor lead, trigger waves and take exits without waiting for a spectator to gather or take a stone','Exclude downed players from targeting. Restore normal cameras and P1 leadership on revival','Test simultaneous falls. Defeat requires both to stay down']},
+  {a:'play',h:'v0.5.4-b · Downed players',d:['D1','D2','D5'],p:'Resolve both players’ own extra lives first. A downed player spectates the survivor and returns once after the next boss clear.',l:['Let the survivor lead, trigger waves and take exits without waiting for a spectator to gather or take a stone','Exclude downed players from targeting. Restore normal cameras and P1 leadership on revival','Test simultaneous falls. Defeat requires both to stay down']},
   {a:'play',h:'Define difficulty on roster changes',d:['D6'],p:'Decide when to recalculate enemy HP and damage as players join or leave, including during a boss fight. Count humans only and preserve the agreed setting on reconnect.'},
-  {a:'sync',h:'v0.5.5 / v0.5.5-b · Late joins and spectators',d:['D8'],p:'Restore the current phase, room, difficulty, enemies and HP, wave progress, chests, keys, gold, parties, player states and paid rewards from one snapshot.',l:['Test late joining, either client crashing and a network drop. Recover a spectator without reviving them early','Test a server restart separately from a player-host restart. Reject stale updates','Reconnect twice around results. Never repeat a starting stone, pickup or payout']},
+  {a:'sync',h:'v0.5.5-b · Late joins and spectators',d:['D8'],p:'Restore the current phase, room, difficulty, enemies and HP, wave progress, chests, keys, gold, parties, player states and paid rewards from one snapshot.',l:['Test late joining, either client crashing and a network drop. Recover a spectator without reviving them early','Test a server restart separately from a client restart. Reject stale updates','Reconnect twice around results. Never repeat a starting stone, pickup or payout']},
   {a:'play',h:'Difficulty slider',d:['D6'],p:'Apply the selected scaling to enemy HP and damage. Confirm both clients display the same setting and health.'},
-  {a:'sync',h:'v0.5.6 / v0.5.6-b · Steam invites',d:['D7','D8'],p:'Join by invitation without copying a lobby ID. Route each invite to the correct session and test reconnecting after the owner’s client closes.'},
-  {a:'test',h:'Launcher, recovery and release',d:[],p:'Keep player-hosted play available. Verify startup, version checks, clean shutdown, orphaned processes, save isolation and recovery on two PCs before changing the default.',l:['Document both modes and their resource costs. Check development and release installers','Update the player guide and architecture notes. Record real-world issues under Bugs']} ]};
+  {a:'sync',h:'v0.5.6-b · Steam invites',d:['D7','D8'],p:'Join by invitation without copying a lobby ID. Route each invite to the correct session and test reconnecting after the owner’s client closes.'},
+  {a:'test',h:'Launcher, recovery and release',d:[],p:'Verify startup, version checks, clean shutdown, orphaned processes, save isolation and recovery on two PCs before release.',l:['Document the setup and its resource costs on P1’s PC. Check development and release installers','Update the player guide and architecture notes. Record real-world issues under Bugs']} ]};
 
 const done=[
  ['Two launcher modes','Development (--dev) keeps your local mod and skips updates. Release repairs the mod to match its bundle. Packaging reads the version and computes the SHA-256 hash automatically. File checks passed locally. A Steam launch test is still pending.'],
@@ -530,11 +513,11 @@ const done=[
 const rules=[
  ['D1','A downed player revives after the next boss','later'],
  ['D2','Defeat requires everyone down with no self-revival pending','later'],
- ['D3','The guest keeps run rewards in their own save','now','Planned for v0.5.3 and v0.5.3-b'],
- ['D4','Ordinary chest loot is shared. Each player gets their own boss rewards, quest items and other key items.','partial'],
- ['D5','Stay together. P1 leads while both players are alive','done'],
+ ['D3','The guest keeps run rewards in their own save','now','Planned for v0.5.3-b'],
+ ['D4','Ordinary chest loot is shared. Each player gets their own boss rewards, quest items and other key items.','partial','Partly built before the third copy; retest on -b'],
+ ['D5','Stay together. P1 leads while both players are alive','done','Built before the third copy; retest on -b'],
  ['D6','Enemy HP and damage scale with a slider','later'],
- ['D7','2 players for now','done'],
+ ['D7','2 players for now','done','Built before the third copy; retest on -b'],
  ['D8','Join at any time in the group’s current room','later'],
  ['D9','Enemies chase the nearest living player, with a brief pull on hit','later'],
  ['D10','Each player\'s own gold and loot passives apply to them','next']];
@@ -549,7 +532,7 @@ const open=[
  'D9: how many seconds the pull on hit lasts (tune in testing).',
  'Ruins Keys from statues: what a key opens in the shared world, and whether it opens it for both.',
  'Mana: whether mana drops are shared, which decides how the mana bonus works.',
- 'Run end: what KeepGold and the mana conversion bonus do per player (v0.5.3 and v0.5.3-b).',
+ 'Run end: what KeepGold and the mana conversion bonus do per player (v0.5.3-b).',
  'Story scenes while playing together; breakable objects (synced, never seen in a test).',
  'Which world flags must P1 share for later dungeons, bosses and story events?'];
 
@@ -568,15 +551,6 @@ addEventListener('scroll',updateTab,{passive:true});
 addEventListener('resize',updateTab);
 addEventListener('load',updateTab);
 updateTab();
-const fallbackNotes=[
- 'Both games track room changes and player actions.',
- 'Tracking complete. Both games exchange session updates and log phase and room mismatches. Run synchronization follows in v0.5.3.',
- 'Fallback check on hold. One room change passed. Before resuming v0.5.3, play a full sandbox stage and check both windows and actor logs. The same remote Noah must survive every room change without despawning or respawning.',
- 'Synchronize confirmed results and individual rewards. Self-revival keeps the run open. P1 runs the world unless the server passes its checks.',
- 'After extra lives resolve, the survivor leads while the other player spectates. A boss clear brings a downed player back. Defeat requires both to stay down.',
- 'Restore either player in the shared room without duplicating enemies, items or payments.',
- 'Join the right session by Steam invite without copying a lobby ID.'
-];
 // Verification is separate from scheduling. Add real-world results only after a two-PC playtest.
 const verified=m=>m.s==='done';
 const status=m=>verified(m)?(m.realWorldVerified?'Real-world verified':'Sandbox verified'):m.implemented?'Implemented':m.s==='now'?'In development':'Planned';
@@ -603,7 +577,6 @@ for(const b of bugs){
  reports.append(card);
 }
 const map=document.getElementById('map');
-const tracks=[...document.querySelectorAll('.tracks button')];
 function reveal(el,delay=0){
  if(!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  el.animate([{opacity:0,translate:'0 9px'},{opacity:1,translate:'0 0'}],{duration:300,delay,easing:'ease-out',fill:'backwards'});
@@ -642,13 +615,9 @@ function selectMile(index){
  movePin(map.children[index].querySelector('i'));
  reveal(document.querySelector('.detail'));
 }
-function showTrack(i){
- const server=i===0;
- miles=server?serverMiles:fallbackMiles;
- notes=server?serverNotes:fallbackNotes;
- tracks.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
- document.getElementById('track-label').textContent=(server?'v0.5.x-b':'v0.5.x')+' milestones done';
- if(document.getElementById('done-sub'))renderDone(server);
+function showTrack(){
+ miles=serverMiles;
+ notes=serverNotes;
  document.getElementById('progress').textContent=miles.filter(verified).length+' / '+miles.length;
  map.replaceChildren();
 miles.forEach((m,i)=>{
@@ -667,8 +636,7 @@ miles.forEach((m,i)=>{
 selectMile(Math.max(0,miles.findIndex(m=>m.s==='now'||m.s==='paused')));
 
 }
-tracks.forEach((b,i)=>b.onclick=()=>showTrack(i));
-showTrack(0);
+showTrack();
 
 /* lanes */
 const lanesEl=document.getElementById('lanes');
@@ -689,13 +657,8 @@ btns.forEach(b=>b.addEventListener('click',()=>{
 let saved='all';try{saved=localStorage.getItem('roadmap-filter')||'all'}catch(e){}
 if(btns.some(b=>b.dataset.f===saved))setF(saved);
 
-function renderDone(server){
- document.getElementById('done-sub').textContent=server
-  ?'Tested on v0.5.x (player-hosted). Each feature must be retested on the third copy; a tag shows where it stands. A sandbox pass with three processes (two clients and the server) completes a v0.5.x-b milestone. A separate two-PC playtest adds real-world verification.'
-  :'v0.5.x (player-hosted). A sandbox pass with two game copies completes a development milestone. A separate two-PC playtest adds real-world verification.';
- document.getElementById('donegrid').innerHTML=done.map(([h,p,b])=>`<div class="card"><h4><span class="coin">✦</span>${esc(h)}</h4><p>${esc(p)}</p>${server?`<span class="retest${b?' ok':''}">${b?'Works on v0.5.x-b':'Not yet retested'}</span>`:''}</div>`).join('');
-}
-renderDone(true);
+document.getElementById('done-sub').textContent='These were built and tested before the third copy, when P1’s own game ran the world. Each one must be retested on the third copy; the tag shows where it stands. A sandbox pass with three processes (two clients and the server) completes a milestone. A separate two-PC playtest adds real-world verification.';
+document.getElementById('donegrid').innerHTML=done.map(([h,p,b])=>`<div class="card"><h4><span class="coin">✦</span>${esc(h)}</h4><p>${esc(p)}</p><span class="retest${b?' ok':''}">${b?'Works on v0.5.x-b':'Not yet retested'}</span></div>`).join('');
 document.querySelector('#ruletable tbody').innerHTML=rules.map(([d,t,s,label])=>`<tr><td><b>${d}</b></td><td>${esc(t)}</td><td><span class="chip" data-state="${s}" style="background:${C[s]}">${esc(label || rstat[s])}</span></td></tr>`).join('');
 document.getElementById('openlist').innerHTML=open.map(x=>`<li>${esc(x)}</li>`).join('');
 }
