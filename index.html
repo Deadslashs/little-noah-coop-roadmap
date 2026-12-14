@@ -346,7 +346,7 @@ html{scroll-padding-top:100px}
     <div class="stats">
       <div class="stat"><b id="progress">...</b><span id="track-label">v0.5.x-b milestones done</span></div>
       <div class="stat"><b id="rule-count">11</b><span>Co-op rules</span></div>
-      <div class="stat"><b>38 / 40</b><span>Server decisions settled</span></div>
+      <div class="stat"><b>39 / 41</b><span>Server decisions settled</span></div>
       <div class="stat"><b id="bug-count">...</b><span>Open playtest bugs</span></div>
     </div>
   </div>
@@ -409,7 +409,7 @@ html{scroll-padding-top:100px}
       </details>
     </aside>
     <aside id="decisions" class="trial" aria-labelledby="decision-title">
-      <div class="trial-title"><h3 id="decision-title">v0.5.0-b · Server decisions</h3><strong>38 settled · 2 under review</strong></div>
+      <div class="trial-title"><h3 id="decision-title">v0.5.0-b · Server decisions</h3><strong>39 settled · 2 under review</strong></div>
       <p>These are design decisions. The server tests the rules with stand-ins first. Later versions connect playable characters, deliver rewards and integrate the in-game controls. S26 is provisional and S27 remains open pending native suspension tests.</p>
       <details><summary>01–05 · Hosting and milestone scope</summary>
         <dl>
@@ -434,7 +434,7 @@ html{scroll-padding-top:100px}
           <dt id="S11">S11 · Empty session</dt><dd>When an active session loses both players, freeze it immediately. Wait 15 minutes by default, configurable up to unlimited. Resume on an authorized return when safe. Preserve recovery data on timeout. Initial waiting is exempt.</dd>
           <dt id="S12">S12 · P2 leads temporarily</dt><dd>If P1 disconnects, P2 can finish the current run through victory or defeat after native revival checks. Only P1 can start another run.</dd>
           <dt id="S13">S13 · Return to the airship</dt><dd>P2 can prepare in town and wait for P1. If P2 leaves too, start the empty-session timer. P1 keeps earned but undelivered credit and earns nothing while absent.</dd>
-          <dt id="S14">S14 · P1 returns</dt><dd>Rejoin in the current room with previously earned inventory and progress. P1 regains leadership when able and earns credit going forward. Never backfill missed rewards, boss clears or required story events.</dd>
+          <dt id="S14">S14 · P1 returns</dt><dd>Return to play at the next safe location under S41 with previously earned inventory and progress. P1 regains leadership when able and earns credit going forward. Never backfill missed rewards, boss clears or required story events.</dd>
           <dt id="S15">S15 · Limited guest recovery</dt><dd>While P1 is absent, P2 may retry a failed save or leave. Only P1 can discard recovery data, accept a major rollback or stop hosting.</dd>
           <dt id="S16">S16 · Reserved slots</dt><dd>Bind both occupied slots to their original Steam identities for the whole run, including restarts. No substitute players. P1 may change guests between runs.</dd>
         </dl>
@@ -480,11 +480,12 @@ html{scroll-padding-top:100px}
           <dt id="S37">S37 · On-demand startup</dt><dd>Host Co-op starts the server and watchdog through the launcher. Single-player and joining a friend launch no local server. Integrate the in-game button later.</dd>
         </dl>
       </details>
-      <details><summary>38–40 · Pausing and mandatory events</summary>
+      <details><summary>38–41 · Pauses, events and safe entry</summary>
         <dl>
           <dt id="S38">S38 · Shared pause</dt><dd>Personal settings, inventory and equipment menus leave the world running. Either player can request a pause. Both connected players must agree. A solo player can pause immediately.</dd>
           <dt id="S39">S39 · Resume together</dt><dd>Both players confirm readiness before a cancellable three-second countdown. A remaining solo player can resume independently. Resolve safety pauses first.</dd>
           <dt id="S40">S40 · Mandatory events</dt><dd>Freeze shared combat and prevent damage during required story scenes, tutorials or forced interactions. Resume after required participants finish. Optional dialogue remains personal. Preserve native sequencing.</dd>
+          <dt id="S41">S41 · Safe joins and reconnects</dt><dd>An invited friend can accept at any time if the guest slot has never been occupied. Either player can reconnect to their own reserved slot at any time. Enter play only in town or a cleared room. During regular combat or a boss fight, wait for the encounter to end and the room to be safe. Keep the current player in control until entry.</dd>
         </dl>
       </details>
     </aside>
@@ -561,7 +562,7 @@ const serverNotes=[
  'Check room changes, enemy targeting, damage, deaths and loot on both clients. Compare both clients with the server log.',
  'Complete a full stage, including a boss, payouts and a return to town. Test live reconnect, internet loss and restore after restart on two PCs over Steam before release.',
  'Let the survivor lead while the server continues the fight. Verify revivals and shared defeat.',
- 'Extend recovery to new arrivals and spectators. Join the current room with the correct party, health and reward history.',
+ 'Extend recovery to new arrivals and spectators. Enter at a safe location under S41 with the correct party, health and reward history.',
  'Join by Steam invite and verify that a recreated lobby routes players to the restored session.'
 ];
 
@@ -579,8 +580,8 @@ const work={
   {"a":"sync","h":"09 · Protect checkpoints","d":["S06–07","S20","S36"],"p":"Rotate verified room saves, keep a stage backup and interrupt writes deliberately. Test retries, both slots failing and a damaged backup."},
   {"a":"play","h":"10 · Suspend or end a run","d":["S08","S25–27"],"p":"Reuse the verified native flow. Distinguish an unfinished session from abandonment and a fresh world. Test the recovery prompt and cancellation."},
   {"a":"sync","h":"11 · Recover from stalls","d":["S21–23"],"p":"Exercise the independent watchdog, safe restart limit and rollback confirmation. Distinguish a real stall from intentional waiting."},
-  {"a":"sync","h":"12 · Validate Steam connections","d":["S32–35"],"p":"Exercise authentication, friendship plus invitation, version checks and Steam reconnection with stand-ins. Rebind a new server ID to the same session."},
-  {"a":"sync","h":"13 · Track players and leadership","d":["S12–16"],"p":"Bind identities to reserved slots. Record participation intervals and hand leadership back on P1’s return. Test the absence of retroactive credit."},
+  {"a":"sync","h":"12 · Validate Steam connections","d":["S32–35","S41"],"p":"Exercise authentication, friendship plus invitation, version checks and Steam reconnection with stand-ins. Rebind a new server ID to the same session. Simulate an invited first join and both players reconnecting separately. Hold entry until town or a cleared room."},
+  {"a":"sync","h":"13 · Track players and leadership","d":["S12–16"],"p":"Bind identities to reserved slots. Record participation intervals and hand leadership back when P1 safely re-enters play. Test the absence of retroactive credit."},
   {"a":"play","h":"14 · Handle disconnects","d":["S11–16"],"p":"Test either client leaving, P2 finishing alone, restricted save retries, both clients leaving, timeout and recovery. Preserve pending eligible credit."},
   {"a":"play","h":"15 · Pause and resume safely","d":["S17","S38–40"],"p":"Test mutual consent, countdown cancellation, mandatory event protection, harmless menus and unknown blockers. Cover the solo case."},
   {"a":"sync","h":"16 · Connect launcher controls","d":["S08","S24–25","S37"],"p":"Verify on-demand startup, tray behavior, recovery choices, explicit shutdown and repeated clicks. Keep existing clients independent."},
@@ -606,14 +607,14 @@ const work={
   {a:'econ',h:'v0.5.2-b · Check individual loot rewards',c:[0,[]],d:['D4'],p:'The server places chests and decides who gets each pickup. Race both players for the same ordinary drop. Two identical drops must remain distinct, and the server’s own Noah never receives one.',l:['Test normal, rare, super rare and large chests','List boss, quest and key item IDs. Verify one grant per player in either order','Check locked chests, key spending and shop purchases separately']},
   {a:'econ',h:'v0.5.2-b · Gold and loot passives',c:[0,[]],d:['D10'],p:'The server counts every coin and the town chicken once and splits them 50/50 when both participate. Its own Noah never collects or keeps gold. Each player’s bonuses then apply to their own half, and wallets stay separate.',l:['Count coins picked up by either player anywhere in the room, including far from the server’s own Noah','The server referees the town chicken: the first claim from either player pays out once, split 50/50','Use each player’s GoldUp, no-hit chest bonus (+100 to each qualifying wearer) and low-HP herb independently, judged on that player’s own hits and HP','Check starting keys, mana sharing, shop discounts and conversions. Never use the server profile’s bonuses']},
   {a:'play',h:'v0.5.3-b · Synchronize runs',c:[0,[]],d:['D5'],p:'Use one seed, phase sequence and room address. Check three consecutive runs including a clear and a failure. Neither player should be stranded after the tutorial, on the world map or at results.',l:['Validate the leader’s exit request. Check gathering, summon stones, door locks, challenge results and room clears','Synchronize mandatory scene pauses and optional interactions. Handle events, breakables and falls for each player. A player’s own extra life keeps the run open','Return both to town only after a confirmed outcome']},
-  {a:'sync',h:'v0.5.3-b · Restore both participants',c:[0,[]],d:['D3','D8','D11'],p:'Extend the server checkpoint with enemy state, player inventories, gold, participation, award IDs and delivery records. Rejoin a live world first. Restore the same session across server and lobby ID changes.',l:['Personal saves own permanent progress. The checkpoint owns the current run. Each client delivers only its own eligible rewards','P1’s game applies only story and boss credit earned while present. Never skip mandatory prerequisites or copy tutorial flags. P2 earns story credit only when hosting','Verify the same room, party and progress after reconnecting. Protect pending awards across suspension, rollback and clean shutdown']},
+  {a:'sync',h:'v0.5.3-b · Restore both participants',c:[0,[]],d:['D3','D8','D11'],p:'Extend the server checkpoint with enemy state, player inventories, gold, participation, award IDs and delivery records. Reconnect to a live world first and wait for safe entry under S41. Restore the same session across server and lobby ID changes.',l:['Personal saves own permanent progress. The checkpoint owns the current run. Each client delivers only its own eligible rewards','P1’s game applies only story and boss credit earned while present. Never skip mandatory prerequisites or copy tutorial flags. P2 earns story credit only when hosting','Verify the same room, party and progress after reconnecting. Protect pending awards across suspension, rollback and clean shutdown']},
   {a:'econ',h:'v0.5.3-b · Save both payouts',c:[0,[]],d:['D3','D11'],p:'Record each award by run, event and participating player. Preserve undelivered credit and acknowledge receipt once. Each client applies its own rewards to its own profile. The background copy never claims progression.',l:['Check KeepGold, mana conversion and individual bonuses on clear and failure','Never pay on a self-revival. Reload both saves and verify exactly one payout each']},
   {a:'test',h:'v0.5.3-b · Interrupt and resume',c:[0,[]],d:['D3','D8'],p:'The single-profile reload passed (rerun with evidence). Now restore both players after each client closes, P1 loses internet, the server crashes or P1 restarts the PC. Compare both screens, process logs, checkpoints and player saves.',l:['Interrupt combat, a room change and a payout. Reconnect twice and verify both clients agree without duplicate loot, rewards or players','Test an interrupted checkpoint write and recovery from the prior valid copy. Show how much progress was lost','Verify Save & Quit and confirmed abandonment separately']},
   {a:'test',h:'v0.5.3-b · Full-stage test',c:[0,[]],d:['D3','D5'],p:'After combat, run sync and recovery pass, play a full stage. Move both players through rooms, fight a boss, distribute loot and return to town. Repeat with P1 and P2 taking turns triggering encounters.',l:['Test a disconnect during combat and around a payout. Check that each player receives only what they earned','Measure CPU, memory and responsiveness on P1’s PC during a boss fight']}],
  later:[
   {a:'play',h:'v0.5.4-b · Downed players',c:[0,[]],d:['D1','D2','D5'],p:'Resolve both players’ own extra lives first. A downed player spectates the survivor and returns once after the next boss clear.',l:['Let the survivor lead, trigger waves and take exits without waiting for a spectator to gather or take a stone','Exclude downed players from targeting. Check downed and revival poses. Restore normal cameras and P1 leadership on revival','Test simultaneous falls. Defeat requires both to stay down']},
   {a:'play',h:'Define difficulty on roster changes',c:[0,[]],d:['D6'],p:'Decide when to recalculate enemy HP and damage as players join or leave, including during a boss fight. Count humans only and preserve the agreed setting on reconnect.'},
-  {a:'sync',h:'v0.5.5-b · Late joins and spectators',c:[0,[]],d:['D8'],p:'Restore the current phase, room, difficulty, enemies and HP, wave progress, chests, keys, gold, parties, player states and paid rewards from one snapshot.',l:['Test late joining, either client crashing and a network drop. Recover a spectator without reviving them early','Test a server restart separately from a client restart. Reject stale updates','Reconnect twice around results. Never repeat a starting stone, pickup or payout']},
+  {a:'sync',h:'v0.5.5-b · Late joins and spectators',c:[0,[]],d:['D8'],p:'Restore the current phase, room, difficulty, enemies and HP, wave progress, chests, keys, gold, parties, player states and paid rewards from one snapshot.',l:['Verify safe entry for new guests and returning players after ordinary and boss fights. Test either client crashing and a network drop. Recover a spectator without reviving them early','Test a server restart separately from a client restart. Reject stale updates','Reconnect twice around results. Never repeat a starting stone, pickup or payout']},
   {a:'play',h:'Difficulty slider',c:[0,[]],d:['D6'],p:'Apply the selected scaling to enemy HP and damage. Confirm both clients display the same setting and health.'},
   {a:'play',h:'Balance skills and passives for two players',c:[0,[]],d:['D6','D10'],p:'Skills and passives were tuned for one player. Review them once two players share a world, and tune them together with the difficulty slider.',l:['List the skills and passives that work differently with two players, such as GoldUp on a split pot, the no-hit chest bonus and Lilliput abilities','Compare gold, loot, damage and clear times with solo play. Adjust anything that feels too strong or too weak','Test with both players on different builds. Record each change and the reason for it']},
   {a:'sync',h:'v0.5.6-b · Steam invites',c:[0,[]],d:['D7','D8'],p:'Join by invitation without copying a lobby ID. Route each invite to the correct session and test reconnecting after the owner’s client closes.'},
@@ -638,7 +639,7 @@ const rules=[
  ['D5','Stay together. P1 leads when present and able. P2 leads temporarily when P1 is absent or down','partial','Built before the third copy; retest on -b'],
  ['D6','Enemy HP and damage scale with a slider','later'],
  ['D7','2 players for now','partial','Built before the third copy; retest on -b'],
- ['D8','Restore authorized returning players in the current room. Respect reservations. First-time arrivals during a run still need a policy.','later'],
+ ['D8','S41 · Invited first joins and both players’ reconnects enter play only in town or a cleared room. Preserve slot reservations.','later'],
  ['D9','Enemies chase the nearest living player, with a brief pull on hit','next'],
  ['D10','Each player\'s own gold and loot passives apply to them','next'],
  ['D11','Only the host earns story progress. P1’s own game applies eligible story and boss credit earned while connected. Preserve undelivered credit, never grant missed events or tutorial flags. P2 progresses the story only as host.','next']];
@@ -647,7 +648,8 @@ const rstat={partial:'Partially implemented',done:'Built',now:'Building now',nex
 const open=[
  'S26–27 · When does native suspension work, and what happens to unfinished encounters, uncollected loot and room position?',
  'S31 and S36 · Does SaveID identify a playthrough reliably? Which interrupted writes does the native game already protect?',
- 'S16 and D8 · Can an invited first-time guest claim a never-used slot during a solo run? What happens if P1 wants a different guest while a session is suspended?',
+ 'S11 and S41 · If both players disconnect during combat, the world freezes. How should recovery reach a safe location when nobody can clear the room?',
+ 'S16 and S30 · What happens if P1 wants a different guest while a session is suspended?',
  'S12 and S38 · If P1 disconnects during a pending shared action, which requests transfer and which are cancelled?',
  'S22 · How should P2 wait for a major rollback decision while P1 is unavailable?',
  'S13 and D11 · How do we handle missed mandatory prerequisites and loot distribution during an absence while protecting already earned credit?',
