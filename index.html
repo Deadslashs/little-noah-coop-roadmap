@@ -309,7 +309,6 @@ html{scroll-padding-top:100px}
 @media(max-width:600px){.trial{padding:12px;font-size:14px}}
 .trial .scope{display:block;color:#456348;font:600 14px/1.5 system-ui,sans-serif;margin:3px 0 5px}
 
-#server-progress .prog b{font-size:22px}
 #server-progress .bar{height:12px;background:#e5d3b1;box-shadow:inset 0 1px 3px #6c492841;border-radius:8px}
 .history,.jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px;margin:10px 0}
 .history>div,.jump a{background:#f6e7cb;padding:10px 13px;border-radius:8px;color:#603c2c;line-height:1.4}
@@ -322,7 +321,14 @@ html{scroll-padding-top:100px}
 .card p.risk,.card p.reuse{padding:9px 11px;border-radius:6px;margin:9px 0;background:#fff4d9;color:#704216}
 .card p.risk{background:#ffe2d4;color:#852d1c}
 .card .return{display:block;margin:12px 0 0;color:#71452d;font-size:13px}
-#server-progress{scroll-margin-top:85px}
+#server-progress{margin:8px 0 0;padding:14px 16px;font-size:14px;line-height:1.5;scroll-margin-top:135px}
+#server-progress h4{font-size:18px;line-height:1.35;margin:0}
+#server-progress .prog b{font-size:18px}
+#server-progress summary{padding:9px 0 0}
+#server-progress .jump{grid-template-columns:1fr;gap:5px}
+#server-progress .jump a{padding:7px 9px}
+#server-progress .jump b{white-space:nowrap}
+@media(max-width:400px){#server-progress{padding:12px}#server-progress .prog b{font-size:16px}}
 </style>
 <style>
 .tracks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto 20px}
@@ -380,11 +386,13 @@ html{scroll-padding-top:100px}
     <p class="sub">Read each column from top to bottom. Select an S number to open its server decision. D numbers refer to gameplay rules.</p></div>
 
     <aside class="trial" id="server-progress" aria-labelledby="audit-title">
-      <div class="trial-title"><h3 id="audit-title">v0.5.0-b · Independent server</h3><strong id="closed"></strong></div>
+      <div class="trial-title"><h4 id="audit-title">v0.5.0-b · Independent server</h4><strong id="closed"></strong></div>
       <div class="prog"><div class="bar"><i id="fill"></i></div><b id="estimate"></b></div>
       <p>Each step counts equally. The estimate reflects working components and recorded tests across builds. Checkmarks show what we can keep. Open boxes show what still needs verification or development.</p>
       <details><summary>Jump to a step · All 17 estimates</summary><div class="jump"></div></details>
-      <h3>Original prototype · 14 December 2026</h3>
+    </aside>
+    <aside class="trial" aria-labelledby="history-title">
+      <h3 id="history-title">Original prototype · 14 December 2026</h3>
       <div class="history">
         <div><b>90%</b>Seed the server from P1’s story progress<small>Steps 01 and 04</small></div>
         <div><b>80%</b>Run without a player at the controls<small>Steps 06, 07 and 08</small></div>
@@ -837,6 +845,10 @@ lanesEl.innerHTML=['now','next','later'].map(k=>`<div class="lane" style="--tone
   w.risk?`<p class="risk"><b>Risk to verify</b> · ${esc(w.risk)}</p>`:""}${w.reuse?`<p class="reuse"><b>Reusable</b> · ${esc(w.reuse)}</p>`:""}${k==="now"?"<p class=oldh>Remaining checks</p>":""}${  w.l?`<ul class="todo">${w.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="tags"><span class="tag st" style="background:${C[k]}">${L[k]}</span>${
   w.d.map(d=>d.startsWith("S")?`<a class="tag" href="#${d.slice(0,3)}">${esc(d)}</a>`:`<span class="tag">${d}</span>`).join('')}</div>${k==="now"?`<a class="return" href="#server-progress">↑ Server progress</a>`:""}</article>`).join('')}</div>`).join('');
 
+const progressPanel=document.getElementById('server-progress');
+const nowHeading=lanesEl.querySelector('.lane h3');
+nowHeading.after(progressPanel);
+
 function showDecision(){
   if(!/^#S[0-9]{2}$/.test(location.hash))return;
   const item=document.getElementById(location.hash.slice(1));
@@ -859,6 +871,11 @@ let saved='all';try{saved=localStorage.getItem('roadmap-filter')||'all'}catch(e)
 if(btns.some(b=>b.dataset.f===saved))setF(saved);
 
 function showStep(){
+ if(location.hash==='#server-progress'){
+   if(progressPanel.closest('.lane').hidden)setF('all');
+   progressPanel.scrollIntoView({block:'start'});
+   return;
+ }
  if(!/^#step-(0[1-9]|1[0-7])$/.test(location.hash))return;
  const card=document.getElementById(location.hash.slice(1));
  if(card.classList.contains('hidden'))setF('all');
