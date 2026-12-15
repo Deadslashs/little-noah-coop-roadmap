@@ -308,6 +308,21 @@ html{scroll-padding-top:100px}
 #decisions dt:target{background:#ffdf92;border-radius:4px}.tags a.tag{color:#603a2b;text-underline-offset:3px}.trial code{overflow-wrap:anywhere}
 @media(max-width:600px){.trial{padding:12px;font-size:14px}}
 .trial .scope{display:block;color:#456348;font:600 14px/1.5 system-ui,sans-serif;margin:3px 0 5px}
+
+#server-progress .prog b{font-size:22px}
+#server-progress .bar{height:12px;background:#e5d3b1;box-shadow:inset 0 1px 3px #6c492841;border-radius:8px}
+.history,.jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px;margin:10px 0}
+.history>div,.jump a{background:#f6e7cb;padding:10px 13px;border-radius:8px;color:#603c2c;line-height:1.4}
+.history b,.history small{display:block}.history b{font:700 21px Humming,Georgia,serif}.history small{margin-top:4px}
+.jump{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+.jump a{display:flex;justify-content:space-between;gap:6px;text-decoration:none;font-size:14px}
+.jump a:hover,.jump a:focus-visible{background:#ffda8e}
+.card[id^=step-]{scroll-margin-top:85px}
+.card[id^=step-]:target{outline:3px solid #c38734}
+.card p.risk,.card p.reuse{padding:9px 11px;border-radius:6px;margin:9px 0;background:#fff4d9;color:#704216}
+.card p.risk{background:#ffe2d4;color:#852d1c}
+.card .return{display:block;margin:12px 0 0;color:#71452d;font-size:13px}
+#server-progress{scroll-margin-top:85px}
 </style>
 <style>
 .tracks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto 20px}
@@ -363,6 +378,21 @@ html{scroll-padding-top:100px}
   <div class="wrap">
     <div class="chapter"><h2>Development plan</h2>
     <p class="sub">Read each column from top to bottom. Select an S number to open its server decision. D numbers refer to gameplay rules.</p></div>
+
+    <aside class="trial" id="server-progress" aria-labelledby="audit-title">
+      <div class="trial-title"><h3 id="audit-title">v0.5.0-b · Independent server</h3><strong id="closed"></strong></div>
+      <div class="prog"><div class="bar"><i id="fill"></i></div><b id="estimate"></b></div>
+      <p>Each step counts equally. The estimate reflects working components and recorded tests across builds. Checkmarks show what we can keep. Open boxes show what still needs verification or development.</p>
+      <details><summary>Jump to a step · All 17 estimates</summary><div class="jump"></div></details>
+      <h3>Original prototype · 14 December 2026</h3>
+      <div class="history">
+        <div><b>90%</b>Seed the server from P1’s story progress<small>Steps 01 and 04</small></div>
+        <div><b>80%</b>Run without a player at the controls<small>Steps 06, 07 and 08</small></div>
+        <div><b>100%</b>Check Steam dependencies<small>Step 12</small></div>
+        <div><b>90%</b>Start from P1’s world progress<small>Steps 04 and 08</small></div>
+      </div>
+      <p>These earlier estimates cover narrower tasks. The two 90% entries overlap. All four are excluded from the current average.</p>
+    </aside>
     <aside class="trial" id="server" aria-labelledby="trial-title">
       <div class="trial-title"><h3 id="trial-title">v0.5.x-b · A third copy runs the world</h3><strong>The plan</strong></div>
       <p>P1 hosts a separate world on their PC. Both players use their own games. If P1’s game closes, P2 can continue. If the whole PC goes offline, the session needs recovery.</p>
@@ -375,7 +405,7 @@ html{scroll-padding-top:100px}
           <dt>Evidence before claims</dt><dd>Separate plans from implementation, sandbox passes and two-PC playtests. Retain test evidence and check for regressions. Measure before optimizing.</dd>
         </dl>
       </details>
-      <p><b>Prototype evidence · 14 December 2026.</b> Seven recorded headless passes across several builds include four room tours. Local Steam messaging, lobby routing and isolated reloads worked. The prototype auto-started runs and sometimes marked tutorials seen in its own profile. S02 and S18–19 supersede those behaviors. The following records describe earlier tests.</p>
+      <p><b>Prototype evidence · 14 December 2026.</b> Seven recorded headless passes across several builds include four room tours. Local Steam messaging, lobby routing and isolated reloads worked. S02 replaces automatic starts with explicit commands. The prototype suppressed tutorial windows in its isolated world. S18–19 require independent proof of player completion. The following records describe earlier tests.</p>
       <details><summary>Steam test · Login and messages passed (rerun with evidence)</summary><p><b>Rerun 14 December:</b> <code>SpacewarTest/Scenarios/Test-SteamServer.ps1</code>. Under App ID 1883260, an anonymous game server and P1&#8217;s signed-in Steam client exchanged messages both ways in both startup orders. The server stayed signed in for 10 seconds after P1&#8217;s client closed. These were two small test programs using the game&#8217;s own Steam library, not full game copies. Evidence: <code>SpacewarTest/Evidence/v0.5.0-b-steam/</code>.</p>
         <p>The full game still needs P1’s desktop Steam login. Verify continued play from another PC after P1’s playable client closes in v0.5.1-b.</p>
       </details>
@@ -594,26 +624,26 @@ const serverNotes=[
 const work={
  // v0.5.0-b · independent server acceptance order
  now:[
-  {"a":"test","h":"01 · Inspect the game and server","d":["S17","S48"],"p":"Inspect native menus and story triggers. Compare full and seeded loads at the unexpected early phase change. Trace native boss victory and scene timing during the stage test."},
-  {"a":"test","h":"02 · Verify native Save & Quit","d":["S25–27"],"p":"Compare the full menu sequence, including UpdateSaveParam, with the server’s direct SaveGame call. Test room, position, HP, gear, loot, monsters, chests, boss state, seed and combat restrictions on isolated saves."},
-  {"a":"test","h":"03 · Build reusable test tools","d":["S10"],"p":"Use developer controls, repeatable scripts and network probes for server responses. Capture setup, build, expectations, results and save comparisons."},
-  {"a":"sync","h":"04 · Validate world initialization","d":["S04–05","S18"],"p":"Validate the isolated world before marking it initialized. Copy only required world data. Keep personal data and tutorial completion separate. Test missing, corrupt and unreadable saves."},
-  {"a":"sync","h":"05 · Separate slots and versions","d":["S29–31"],"p":"Verify SaveID, preserve archived playthroughs and validate checkpoint formats before loading. Protect suspended sessions when switching slots."},
-  {"a":"sync","h":"06 · Start one server on demand","d":["S09","S23","S37"],"p":"Check one server per host, stale locks, startup progress and readiness. Verify the server Noah stays invisible and inactive. Keep the server unavailable until ready."},
-  {"a":"play","h":"07 · Wait for a valid host save","d":["S18–19"],"p":"Allow hosting to wait for a valid P1 save. Check native tutorial completion on isolated profiles. Initialize when the save is ready without inventing flags."},
-  {"a":"play","h":"08 · Start runs on command","d":["S02","S04"],"p":"Wait in town for an explicit test command. Return to town and start again in the same world without automatic dungeon entry."},
-  {"a":"sync","h":"09 · Protect checkpoints","d":["S06–07","S20","S36","S44"],"p":"Verify save data and room metadata together. Simulate interrupted writes and rejected saves. Exercise both rotating checkpoints, stage backup and P1 approval."},
-  {"a":"play","h":"10 · Suspend or end a run","d":["S08","S25–27"],"p":"Test native suspension, confirmed abandonment and cancellation on isolated saves. Preserve recovery data. Record restrictions before settling S26 and S27."},
-  {"a":"sync","h":"11 · Recover from stalls","d":["S21–23","S44"],"p":"Test automatic recovery and the three-restart limit. Keep intended pauses, story waits, rollback prompts and deliberate exits out of crash recovery."},
-  {"a":"sync","h":"12 · Check server Steam connectivity","d":["S32"],"p":"Verify anonymous login alongside desktop Steam, server responses, service interruption and recovery with a new server ID."},
+  {"a":"test","h":"01 · Inspect the game and server","d":["S17","S48"],"p":"Inspect native menus and story triggers. Compare full and seeded loads at the unexpected early phase change. Trace native boss victory and scene timing during the stage test.","c":[50,["Mapped native menus and story triggers.","Compared early and advanced profiles. Full and seeded loads matched on 16 route selections and 333 trigger checks."]],"l":["Compare the active phase and flags at the early scene. The suspected mismatch is unconfirmed.","Trace boss victory through the next mandatory scene."]},
+  {"a":"test","h":"02 · Verify native Save & Quit","d":["S25–27"],"p":"Compare the full menu sequence, including UpdateSaveParam, with the server’s direct SaveGame call. Test room, position, HP, gear, loot, monsters, chests, boss state, seed and combat restrictions on isolated saves.","c":[25,["Traced the native menu’s UpdateSaveParam call and established a direct-save baseline."]],"l":["Run native Save & Quit on isolated saves and compare the result.","Check room, position, seed, HP, equipment, loot, enemies, chests, boss state and combat restrictions."]},
+  {"a":"test","h":"03 · Build reusable test tools","d":["S10"],"p":"Use developer controls, repeatable scripts and network probes for server responses. Capture setup, build, expectations, results and save comparisons.","c":[80,["Built developer controls, automated launches, room and stage navigation and Steam probes.","Collected build details, logs, pass criteria, results and save comparisons."]],"l":["Extend scripts for the outstanding server failures.","Record consistent evidence for every acceptance check."]},
+  {"a":"sync","h":"04 · Validate world initialization","d":["S04–05","S18"],"p":"Validate the isolated world before marking it initialized. Copy only required world data. Keep personal data and tutorial completion separate. Test missing, corrupt and unreadable saves.","c":[50,["Seeded an isolated profile with story phase, difficulty, 234 world flags and 16 values.","Kept tested personal stats and currency separate. Original saves stayed unchanged."]],"l":["Validate required fields and exclude personal and tutorial data.","Test missing, corrupt and unreadable saves and safe retry."],"risk":"The server sets its initialization flag before reading the source. Set it only after successful validation."},
+  {"a":"sync","h":"05 · Separate slots and versions","d":["S29–31"],"p":"Verify SaveID, preserve archived playthroughs and validate checkpoint formats before loading. Protect suspended sessions when switching slots.","c":[0,[]],"l":["Verify SaveID stability and isolate each slot’s session.","Archive replaced playthroughs and protect suspended sessions on slot changes.","Check game, mod and checkpoint versions before loading."],"reuse":"Use profile isolation and the older guest SaveID lookup as references."},
+  {"a":"sync","h":"06 · Start one server on demand","d":["S09","S23","S37"],"p":"Check one server per host, stale locks, startup progress and readiness. Verify the server Noah stays invisible and inactive. Keep the server unavailable until ready.","c":[40,["Launched an isolated headless game with audio disabled and reached town unattended.","Disabled the server Noah’s colliders and physics. Added hit and pickup guards."]],"l":["Enforce one server per host and handle stale locks.","Report startup progress and block access until ready.","Verify the hidden Noah cannot affect gameplay."]},
+  {"a":"play","h":"07 · Wait for a valid host save","d":["S18–19"],"p":"Wait for P1’s valid save. Keep the server’s display flags separate from personal tutorial completion.","c":[0,[]],"l":["Detect genuine completion from P1’s own save. Never use server display flags for player eligibility.","Wait through the introduction, then initialize from the updated save."],"reuse":"Server-only pop-up suppression worked. One run set 34 flags in the isolated world. The two other known readers schedule the town tutorial."},
+  {"a":"play","h":"08 · Start runs on command","d":["S02","S04"],"p":"Wait in town for an explicit test command. Return to town and start again in the same world without automatic dungeon entry.","c":[25,["Reached town and entered an unlocked story dungeon while excluding test, tutorial and boss modes."]],"l":["Wait for an explicit start command in town.","Return to town and start again in the same world."],"risk":"Replace automatic dungeon entry. Keep the route selection logic."},
+  {"a":"sync","h":"09 · Protect checkpoints","d":["S06–07","S20","S36","S44"],"p":"Verify save data and room metadata together. Simulate interrupted writes and rejected saves. Exercise both rotating checkpoints, stage backup and P1 approval.","c":[29,["Recorded stage, room, position and seed. Replaced the room metadata through a temporary file.","Recovered the saved room and seed after forced termination."]],"l":["Verify the save and metadata together under interrupted writes.","Rotate two checkpoints and maintain a stage backup.","Retry failed saves three times and require P1 approval for major rollback."],"risk":"The code can advance room metadata after SaveGame reports failure. Keep the last valid pair until replacement succeeds."},
+  {"a":"play","h":"10 · Suspend or end a run","d":["S08","S25–27"],"p":"Test native suspension, confirmed abandonment and cancellation on isolated saves. Preserve recovery data. Record restrictions before settling S26 and S27.","c":[0,[]],"l":["Test native suspension, confirmed Give Up and cancellation.","Preserve recovery data and document native restrictions. Keep S26 provisional and S27 open."],"reuse":"Use step 02’s native findings and the existing reload tools."},
+  {"a":"sync","h":"11 · Recover from stalls","d":["S21–23","S44"],"p":"Test automatic recovery and the three-restart limit. Keep intended pauses, story waits, rollback prompts and deliberate exits out of crash recovery.","c":[25,["Implemented a separate heartbeat monitor that logs five-second stalls and the last active code path."]],"l":["Configure timeouts and distinguish loading, pauses, story waits and recovery prompts from hangs.","Recover safely and stop after three failed restarts. Respect deliberate exits."]},
+  {"a":"sync","h":"12 · Check server Steam connectivity","d":["S32"],"p":"Verify anonymous login alongside desktop Steam, server responses, service interruption and recovery with a new server ID.","c":[60,["Completed the original Steam dependency check. Verified anonymous server login alongside desktop Steam and messages in both launch orders.","Reached the restarted server through its new Steam ID in the lobby test."]],"l":["Interrupt Steam service while the process stays up.","Verify automatic recovery and the reported server ID without a manual restart."]},
 
 
 
-  {"a":"sync","h":"13 · Connect launcher controls","d":["S08","S11","S24–25","S37"],"p":"Verify on-demand startup, tray behavior, recovery choices, repeated clicks and shutdown. Trigger inactivity directly. Check initial waiting, timeout settings and safe preservation."},
-  {"a":"test","h":"14 · Complete one stage","d":["S03","S48"],"p":"Drive the headless server through a complete stage, boss outcome and following transition. Controlled inputs are allowed. A stage skip alone cannot prove a boss clear."},
-  {"a":"test","h":"15 · Run failure and regression tests","d":["S04–10","S20–23","S36","S44"],"p":"Repeat crash, reload, refused save, interrupted write, rollback approval and isolation tests. Verify original saves stay unchanged."},
-  {"a":"test","h":"16 · Record resource usage","d":["S28"],"p":"Collect lightweight CPU, memory and responsiveness measurements. Keep native timing unless evidence warrants a change."},
-  {"a":"test","h":"17 · Review the evidence","d":["S01–03"],"p":"Close v0.5.0-b only after its independent checks pass. Keep playable integration, full-run testing and two-PC release checks in their own milestones."}],
+  {"a":"sync","h":"13 · Connect launcher controls","d":["S08","S11","S24–25","S37"],"p":"Verify on-demand startup, tray behavior, recovery choices, repeated clicks and shutdown. Trigger inactivity directly. Check initial waiting, timeout settings and safe preservation.","c":[0,[]],"l":["Connect Host Co-op, tray controls, recovery choices and shutdown.","Test repeated clicks and directly trigger inactivity.","Check initial waiting, timeout settings and safe data preservation."],"reuse":"Retain the existing launcher, installer and updater. Review its locking code for reuse."},
+  {"a":"test","h":"14 · Complete one stage","d":["S03","S48"],"p":"Drive the headless server through a complete stage, boss outcome and following transition. Controlled inputs are allowed. A stage skip alone cannot prove a boss clear.","c":[33,["Recorded four room tours and crossed all 15 stage boundaries using scripted route selection."]],"l":["Complete one continuous stage and confirm a boss defeat.","Verify the following transition and progression. Scripted crossings alone cannot prove victory."]},
+  {"a":"test","h":"15 · Run failure and regression tests","d":["S04–10","S20–23","S36","S44"],"p":"Repeat crash, reload, refused save, interrupted write, rollback approval and isolation tests. Verify original saves stay unchanged.","c":[40,["Forced a stop and reloaded the server’s own world without reseeding.","Compared original saves and checked logs for exceptions."]],"l":["Exercise rejected saves, interrupted writes, invalid checkpoints and rollback approval.","Repeat the earlier checks on the completed server build."]},
+  {"a":"test","h":"16 · Record resource usage","d":["S28"],"p":"Collect lightweight CPU, memory and responsiveness measurements. Keep native timing unless evidence warrants a change.","c":[0,[]],"l":["Measure CPU, memory and responsiveness during existing tests.","Keep native timing unless the measurements justify a change."],"reuse":"Use the existing headless and audio-disabled configuration."},
+  {"a":"test","h":"17 · Review the evidence","d":["S01–03"],"p":"Close v0.5.0-b only after its independent checks pass. Keep playable integration, full-run testing and two-PC release checks in their own milestones.","c":[0,[]],"l":["Match all independent requirements to passing evidence and review regressions.","Close the milestone only after all server checks pass. Leave multiplayer and release testing in their assigned versions."],"reuse":"Retain the 13 passing prototype records across builds for comparison."}],
  next:[
   {a:'test',h:'v0.5.1-b · Three-process test setup',c:[0,[]],d:[],p:'Extend the test scripts to launch, film and stop the server copy alongside both games, each with its own profile. Collect the server log and all three saves with every run.',l:['Check readiness and stop only the processes started by this test','Check that P1\'s save is never touched by the server']},
   {a:'test',h:'v0.5.1-b · Host a lobby and Join friend',c:[0,[]],d:['S09','S18','S19','S33','S34','S35','D7'],p:'Test the launcher locally with an authorized guest. Repeat with a Steam friend on a second PC before release. A lobby ID locates the server but grants no access on its own.',l:['Wait for P1’s tutorial save, then check both players’ own eligibility. Require friendship and explicit authorization. No kick control is planned','Check the ready signal, separate saves, compatible versions and one server per session','Test a failed launch, a repeated click and an occupied session. Retry without overwriting a checkpoint or starting duplicate servers']},
@@ -766,7 +796,7 @@ function movePin(icon){
 function selectMile(index){
  const m=miles[index];
  [...map.children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
- document.querySelector('.detail').innerHTML=`<b>${m.v} · ${status(m)}</b> ${esc(notes[index])}`;
+ document.querySelector('.detail').innerHTML=`<b>${m.v} · ${status(m)}${index===0?' · '+average+'%':''}</b> ${esc(notes[index])}`;
  movePin(map.children[index].querySelector('i'));
  reveal(document.querySelector('.detail'));
 }
@@ -791,14 +821,21 @@ miles.forEach((m,i)=>{
 selectMile(Math.max(0,miles.findIndex(m=>m.s==='now'||m.s==='paused')));
 
 }
+
+const current=work.now;
+const average=Math.round(current.reduce((sum,w)=>sum+w.c[0],0)/current.length);
+document.getElementById('estimate').textContent=average+'% estimated';
+document.getElementById('fill').style.width=average+'%';
+document.getElementById('closed').textContent=current.filter(w=>w.c[0]===100).length+' of '+current.length+' steps closed';
+document.querySelector('.jump').innerHTML=current.map(w=>'<a href="#step-'+w.h.slice(0,2)+'"><span>'+esc(w.h)+'</span><b>'+w.c[0]+'%</b></a>').join('');
 showTrack();
 
 /* lanes */
 const lanesEl=document.getElementById('lanes');
 lanesEl.innerHTML=['now','next','later'].map(k=>`<div class="lane" style="--tone:${C[k]}"><h3><span class="gem" style="background:${C[k]}"></span>${L[k]}${k==='now'?' · v0.5.0-b':''}</h3>${
- work[k].map(w=>`<article class="card" data-a="${w.a}"><h4>${esc(w.h)}</h4><p>${esc(w.p)}</p>${w.c?`<div class="prog" aria-label="${w.c[0]}% done"><div class="bar"><i style="width:${w.c[0]}%"></i></div><b>${w.c[0]}% done</b></div>${w.c[1].length?`<ul class="did">${w.c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${w.c[2]&&w.c[2].length?`<p class="oldh">Built before the third copy, not yet retested</p><ul class="todo old">${w.c[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}${
-  w.l?`<ul class="todo">${w.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="tags"><span class="tag st" style="background:${C[k]}">${L[k]}</span>${
-  w.d.map(d=>d.startsWith("S")?`<a class="tag" href="#${d.slice(0,3)}">${esc(d)}</a>`:`<span class="tag">${d}</span>`).join('')}</div></article>`).join('')}</div>`).join('');
+ work[k].map(w=>`<article ${k==="now"?`id="step-${w.h.slice(0,2)}"`:""} class="card" data-a="${w.a}"><h4>${esc(w.h)}</h4>${k==="now"?"":`<p>${esc(w.p)}</p>`}${w.c?`<div class="prog" aria-label="${w.c[0]}% complete"><div class="bar"><i style="width:${w.c[0]}%"></i></div><b>${w.c[0]}% ${k==="now"?"estimated":"done"}</b></div>${w.c[1].length?`<p class="oldh">Completed work</p><ul class="did">${w.c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${w.c[2]&&w.c[2].length?`<p class="oldh">Built before the third copy, not yet retested</p><ul class="todo old">${w.c[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}${
+  w.risk?`<p class="risk"><b>Needs correction</b> · ${esc(w.risk)}</p>`:""}${w.reuse?`<p class="reuse"><b>Reusable</b> · ${esc(w.reuse)}</p>`:""}${k==="now"?"<p class=oldh>Remaining checks</p>":""}${  w.l?`<ul class="todo">${w.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="tags"><span class="tag st" style="background:${C[k]}">${L[k]}</span>${
+  w.d.map(d=>d.startsWith("S")?`<a class="tag" href="#${d.slice(0,3)}">${esc(d)}</a>`:`<span class="tag">${d}</span>`).join('')}</div>${k==="now"?`<a class="return" href="#server-progress">↑ Server progress</a>`:""}</article>`).join('')}</div>`).join('');
 
 function showDecision(){
   if(!/^#S[0-9]{2}$/.test(location.hash))return;
@@ -821,6 +858,14 @@ btns.forEach(b=>b.addEventListener('click',()=>{
 let saved='all';try{saved=localStorage.getItem('roadmap-filter')||'all'}catch(e){}
 if(btns.some(b=>b.dataset.f===saved))setF(saved);
 
+function showStep(){
+ if(!/^#step-(0[1-9]|1[0-7])$/.test(location.hash))return;
+ const card=document.getElementById(location.hash.slice(1));
+ if(card.classList.contains('hidden'))setF('all');
+ card.scrollIntoView({block:'start'});
+}
+addEventListener('hashchange',showStep);
+addEventListener('load',showStep);
 document.getElementById('done-sub').textContent='Historical results from the two-player prototype. Retest these features as each reaches the dedicated server. Server checks use one isolated game in v0.5.0-b. Playable integration starts with three processes in v0.5.1-b.';
 document.getElementById('donegrid').innerHTML=done.map(([h,p,b])=>`<div class="card"><h4><span class="coin">✦</span>${esc(h)}</h4><p>${esc(p)}</p><span class="retest${b===true?' ok':''}">${esc(typeof b==='string'?b:(b?'Works on v0.5.x-b':'Not yet retested'))}</span></div>`).join('');
 document.getElementById('rule-count').textContent=rules.length;
