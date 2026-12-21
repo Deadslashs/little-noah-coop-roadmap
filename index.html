@@ -309,7 +309,7 @@ html{scroll-padding-top:100px}
 @media(max-width:600px){.trial{padding:12px;font-size:14px}}
 .trial .scope{display:block;color:#456348;font:600 14px/1.5 system-ui,sans-serif;margin:3px 0 5px}
 
-#server-progress .bar{height:12px;background:#e5d3b1;box-shadow:inset 0 1px 3px #6c492841;border-radius:8px}
+:is(#server-progress,#client-progress) .bar{height:12px;background:#e5d3b1;box-shadow:inset 0 1px 3px #6c492841;border-radius:8px}
 .history,.jump{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:9px;margin:10px 0}
 .history>div,.jump a{background:#f6e7cb;padding:10px 13px;border-radius:8px;color:#603c2c;line-height:1.4}
 .history b,.history small{display:block}.history b{font:700 21px Humming,Georgia,serif}.history small{margin-top:4px}
@@ -322,14 +322,14 @@ html{scroll-padding-top:100px}
 .card p.risk{background:#ffe2d4;color:#852d1c}
 .card p.defect{overflow-wrap:anywhere}
 .card .return{display:block;margin:12px 0 0;color:#71452d;font-size:13px}
-#server-progress{margin:8px 0 0;padding:14px 16px;font-size:14px;line-height:1.5;scroll-margin-top:135px}
-#server-progress h4{font-size:18px;line-height:1.35;margin:0}
-#server-progress .prog b{font-size:18px}
-#server-progress summary{padding:9px 0 0}
-#server-progress .jump{grid-template-columns:1fr;gap:5px}
-#server-progress .jump a{padding:7px 9px}
-#server-progress .jump b{white-space:nowrap}
-@media(max-width:400px){#server-progress{padding:12px}#server-progress .prog b{font-size:16px}}
+:is(#server-progress,#client-progress){margin:8px 0 0;padding:14px 16px;font-size:14px;line-height:1.5;scroll-margin-top:135px}
+:is(#server-progress,#client-progress) h4{font-size:18px;line-height:1.35;margin:0}
+:is(#server-progress,#client-progress) .prog b{font-size:18px}
+:is(#server-progress,#client-progress) summary{padding:9px 0 0}
+:is(#server-progress,#client-progress) .jump{grid-template-columns:1fr;gap:5px}
+:is(#server-progress,#client-progress) .jump a{padding:7px 9px}
+:is(#server-progress,#client-progress) .jump b{white-space:nowrap}
+@media(max-width:400px){:is(#server-progress,#client-progress){padding:12px}:is(#server-progress,#client-progress) .prog b{font-size:16px}}
 </style>
 <style>
 .tracks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto 20px}
@@ -401,6 +401,13 @@ html{scroll-padding-top:100px}
       <p>Each step counts equally. The estimate reflects working components and recorded tests across builds. Checkmarks show what we can keep. Open boxes show what still needs verification or development.</p>
       <details><summary>Jump to a step · All 17 estimates</summary><div class="jump"></div></details>
     </aside>
+    <aside class="trial" id="client-progress" aria-labelledby="client-title">
+      <div class="trial-title"><h4 id="client-title">v0.5.1-b · Two clients</h4><strong></strong></div>
+      <div class="prog"><div class="bar"><i></i></div><b></b></div>
+      <p>Each of the 20 steps contributes 5% when complete. Estimates start at zero until the two playable games are tested through the server. Earlier prototype results remain available for comparison.</p>
+      <p>For every step, record the build, setup, expected and observed results, save integrity and targeted regression checks. Run the full suite in Step 19. Repeat with a Steam friend on a second PC before release.</p>
+      <details><summary>Jump to a step · All 20 estimates</summary><div class="jump"></div></details>
+    </aside>
     <aside class="trial" aria-labelledby="history-title">
       <h3 id="history-title">Original prototype · 14 December 2026</h3>
       <div class="history">
@@ -414,7 +421,7 @@ html{scroll-padding-top:100px}
     <aside class="trial" id="server" aria-labelledby="trial-title">
       <div class="trial-title"><h3 id="trial-title">v0.5.x-b · A third copy runs the world</h3><strong>The plan</strong></div>
       <p>P1 hosts a separate world on their PC. Both players use their own games. If P1’s game closes, P2 can continue. If the whole PC goes offline, the session needs recovery.</p>
-      <p><b>v0.5.0-b · Independent server · 17 steps.</b> Use one isolated game, launcher controls and test tools. Verify native Save &amp; Quit, world recovery and a controlled stage including its boss and next transition. Network probes check the server itself. No multiplayer simulation is required.</p><p><b>After the server.</b> Connect players in v0.5.1-b, add combat in v0.5.2-b and restore stopped sessions in v0.5.3-b. Downed players follow in v0.5.4-b and live entry in v0.5.5-b. Verify a full run and a two-PC stage and recovery before release.</p>
+      <p><b>v0.5.0-b · Independent server · 17 steps.</b> Use one isolated game, launcher controls and test tools. Verify native Save &amp; Quit, world recovery and a controlled stage including its boss and next transition. Network probes check the server itself. No multiplayer simulation is required.</p><p><b>After the server.</b> <a href="#client-progress">Connect players in 20 steps for v0.5.1-b</a>, add combat in v0.5.2-b and restore stopped sessions in v0.5.3-b. Downed players follow in v0.5.4-b and live entry in v0.5.5-b. Verify a full run and a two-PC stage and recovery before release.</p>
       <details><summary>Project rules · How we build and verify each version</summary>
         <dl>
           <dt>Native functionality first</dt><dd>Inspect and test original behavior in isolation. Reuse the game’s systems, menus, fonts, art, animations, sound and mechanics. Extend only what multiplayer needs. Document evidence for any replacement.</dd>
@@ -696,12 +703,26 @@ const work={
   {"a":"test","h":"16 · Record resource usage","d":["S28"],"p":"Collect lightweight CPU, memory and responsiveness measurements. Keep native timing unless evidence warrants a change.","c":[100,["Measured the headless, audio-disabled server build 56DC1A6DF1C6 on a 32-logical-core i9-14900KF (31.8 GB RAM) across idle town, active dungeon room transitions and S11 frozen empty-session states (Test-ResourceUsage.ps1, VERIFIED with strict latency and trailing-heartbeat checks, 0 mod errors, 0 Windows audio sessions or libraries, original saves unchanged).","Steady-state CPU averaged 1.55–1.64 logical cores (~4.8–5.1% of host; 0.96–1.02 cores in an earlier run) and working set stayed at 730–800 MB (759–822 MB private). Main-thread heartbeats stayed within 1.08 s (63 ms trailing gap), OS responsiveness was 80/80, and Steam P2P hello latency was 25 ms warm (4,060 ms on initial cold handshake).","Aggregated Step 15 regression evidence across 63 server runs (4,401 OS samples, 0 unresponsive; 4,481 combined with Step 16) showed 759–859 MB peak working set and 1.08 logical cores average over the 10.3-minute continuous stage and boss run (Test-StageRun.ps1).","S28 decision: keep native simulation timing unchanged. The measured CPU, memory and responsiveness do not warrant tick-rate throttling in v0.5.0-b; combined P1-client and server load will be measured in playable integration and before release."]],"l":[],"reuse":"Use the existing headless and audio-disabled configuration."},
   {"a":"test","h":"17 · Review the evidence","d":["S01–03"],"p":"Close v0.5.0-b only after its independent checks pass. Keep playable integration, full-run testing and two-PC release checks in their own milestones.","c":[100,["Audited all 28 acceptance evidence.json records across Steps 01–16 (0 failures, 0 mod errors, original saves unchanged), plus the 15 Step 02 Save & Quit probes, offline trace checkers (Test-BossTrace, Test-SaveQuitTrace), Test-Package, Test-LauncherUnits (30/30) and Test-ResourceUsage -SelfTest.","Mapped all six independent v0.5.0-b acceptance areas (native behavior, startup/isolation/run starts, checkpoints/slots/S44 rollback, process lifecycle/watchdog/launcher, Steam service/lobby, and continuous stage/boss defeat + S28 resource usage) to passing sandbox evidence on final builds 56DC1A6DF1C6 / 1D2E543D48CF.","Confirmed all Step 15–16 regressions were fixed and re-verified, retained the 13 historical server prototype records for future comparison, and preserved open policy and milestone boundaries (S26 provisional, S27 open, S42 deferred; playable integration, full-run and two-PC release checks remain in v0.5.1-b through v0.5.6-b).","v0.5.0-b is Sandbox Verified and closed."]],"l":[],"reuse":"Retain the 13 passing prototype records across builds for comparison."}],
  next:[
-  {a:'test',h:'v0.5.1-b · Three-process test setup',c:[0,[]],d:[],p:'Extend the test scripts to launch, film and stop the server copy alongside both games, each with its own profile. Collect the server log and all three saves with every run.',l:['Check readiness and stop only the processes started by this test','Check that P1\'s save is never touched by the server']},
-  {a:'test',h:'v0.5.1-b · Host a lobby and Join friend',c:[0,[]],d:['S09','S18','S19','S33','S34','S35','D7'],p:'Test the launcher locally with an authorized guest. Repeat with a Steam friend on a second PC before release. A lobby ID locates the server but grants no access on its own.',l:['Wait for P1’s tutorial save, then check both players’ own eligibility. Require friendship and explicit authorization. No kick control is planned','Check the ready signal, separate saves, compatible versions and one server per session','Test a failed launch, a repeated click and an occupied session. Retry without overwriting a checkpoint or starting duplicate servers']},
-  {a:'sync',h:'v0.5.1-b · Connect two clients to one server',c:[0,[]],d:['S02','S16','S32','D7'],p:'Launch three isolated processes. Give each human one stable identity and one character. The background copy must never count as a third player.',l:['Verify manual starts, reserved identities, Steam service recovery and lobby routing after an ID change','Separate Steam lobby ownership from world control and route messages to the right client','Verify input, P2’s ready indicator and that the disconnected player loses control immediately. Check skins, movement, attacks, party, HP and effects in both directions','Verify joins in the sandbox and repeat over Steam on a second PC before release. Close P1’s game, verify that P2 can still play, then reverse the test. Pause if the server becomes unreachable']},
-  {a:'play',h:'v0.5.1-b · Report encounter triggers',d:['D7'],p:'Send and validate trigger locations from either client, including outside the server camera. Confirm the inactive Noah cannot trigger a wave. Full enemy simulation follows in v0.5.2-b.'},
-  {a:'play',h:'v0.5.1-b · Leadership and connection loss',d:['S11','S12','S13','S15','S38','S39','S43','S51'],p:'Test pause votes, cancellation and the three-second countdown. On loss, protect participation immediately. Test the ten-second link window separately from the empty-session timer.',l:['Transfer leadership, cancel pending requests and finish committed actions once. Check guest retry limits and waiting in town','Reserve identities without restoring a character mid-run. Only P1 can start another run']},
-  {a:'test',h:'Go/no-go after v0.5.1-b',c:[0,[]],d:[],p:'Record evidence before building multiplayer combat, loot and character recovery.',l:['The server runs with nobody at the controls through tutorial waiting, known prompts, loading screens and pauses','The server’s own Noah is never targeted, never collides, never picks up loot and never triggers anything','Both players can trigger encounters, including ones outside the server’s camera','Two players connect to one server, and the server never counts as a player','The remaining player can continue in ordinary play. Test mandatory story holds in v0.5.3-b']},
+  {"a":"test","h":"01 · Three-process test setup","d":["S01","S10"],"p":"Extend Start-Dual.ps1 to launch three isolated profiles in one command. Start the server first. With an eligible seed, wait for readiness before launching both games. For tutorial tests, launch P1 during the wait and hold P2 until ready.","l":["Allow a controlled early join attempt for rejection tests. Film both windows. Capture all three logs and saves, build, startup order and hashes. Force a failed launch and clean up only this test’s processes. Verify the server never writes either client’s saves and originals stay unchanged."],"c":[0,[]]},
+  {"a":"sync","h":"02 · Start one hosted world","d":["S09","S37","D8"],"p":"Check Host Co-op, Single Player and Join Friend from the launcher. Only hosting starts a local server and watchdog.","l":["Repeat clicks, fail startup and retry against an occupied session. Preserve checkpoints and prove only one server owns the session."],"c":[0,[]]},
+  {"a":"sync","h":"03 · Follow P1 through the tutorial","d":["S09","S18","S19"],"p":"Start hosting during P1’s introduction. Follow the native save to town and initialize the isolated world automatically without a restart.","l":["Probe the readiness signal with Steam, networking, save isolation or world loading incomplete, the server Noah active or a blocking screen open. Require all checks to pass before reporting ready."],"c":[0,[]]},
+  {"a":"sync","h":"04 · Route the lobby to the server","d":["S09","S32","D7"],"p":"Have P1’s game create the two-slot lobby. Resolve the current server ID from Join Friend and exchange a probe in each direction.","l":["Reject missing and stale IDs. After a crash and restart, refresh the lobby before attachment. Lobby ownership grants no world control."],"c":[0,[]]},
+  {"a":"sync","h":"05 · Check who can join","d":["S18","S33","S35","D8"],"p":"Use sandbox identities and developer controls to test Steam friendship and explicit P1 authorization independently. A lobby ID only locates the server. Check authenticated identity and each player’s own native tutorial completion independently.","l":["Try a lobby ID alone, either permission missing and each tutorial incomplete. Reject incompatible game builds and protocols with update guidance. Allow explicitly compatible mod versions. Keep personal flags intact."],"c":[0,[]]},
+  {"a":"sync","h":"06 · Admit two players in town","d":["S09","S16","S33","D7"],"p":"Reject early joins under each Step 03 condition. Connect both playable games in town to one ready world. Bind one character to each Steam identity and route replies to the intended client.","l":["Reject a third identity, duplicate admission and an occupied slot. Confirm the headless copy takes no slot and never appears as a player."],"c":[0,[]]},
+  {"a":"play","h":"07 · Start each run manually","d":["S02","S10"],"p":"Show P2’s advisory ready state. Let P1 start alone, with P2 unready and with both ready. Reject P2’s start command.","l":["Wait past the unattended start window. Use the native return to town under test control and require a new P1 command. Developer automation must stay isolated."],"c":[0,[]]},
+  {"a":"sync","h":"08 · Keep both slots reserved","d":["S16","S33","S34","D8"],"p":"Check the reservation record after a controlled voluntary exit and server restart. Check identity only. Stopped-session character restoration follows in v0.5.3-b. Reject substitutes throughout the run.","l":["Recognize the authorized guest without a repeat invitation. Allow P1 to change guests between runs. Keep voluntary exit and omit a kick control. Live entry waits for v0.5.5-b."],"c":[0,[]]},
+  {"a":"play","h":"09 · Route input and movement","d":["D5","D7"],"p":"Move each character independently, then together. Compare position, facing and input ownership in both windows and the server log.","l":["Add controlled latency and delayed packets, record the settings and repeat. Reject commands for the other character. Check for drift, duplicate actors and lost control."],"c":[0,[]]},
+  {"a":"play","h":"10 · Check both views of the party","d":["D7"],"p":"Compare skins, movement, attack animations, party members, HP displays and effects in both directions. Inspect native behavior first.","l":["Match recordings to actor logs. Keep the server Noah invisible. Combat outcomes and full-stage room continuity belong to v0.5.2-b."],"c":[0,[]]},
+  {"a":"play","h":"11 · Trigger encounters beyond the camera","d":["D7"],"p":"Identify native encounter boundaries. Validate the reporting player, room and position on the server. Cross near and distant triggers separately as P1 and P2.","l":["Compare each player’s first valid crossing in a fresh encounter with one native activation. Reject duplicates and invalid locations. The idle server Noah must never trigger a wave. Enemy replication follows in v0.5.2-b."],"c":[0,[]]},
+  {"a":"sync","h":"12 · Detect gameplay link loss","d":["S51","D5"],"p":"Add timed link cuts for either player. Immediately suspend participation and new reward eligibility, reject stale input, warn players and transfer leadership to an active P2 when P1 drops. Pause an isolated client if the server is unreachable.","l":["Trace automatic retries, recovery before 10 seconds, expiry at 10 seconds and a later reconnect. Confirmed crashes and exits skip the wait. On expiry close the link once, retain the Step 08 reservation and never repeat the handoff. A restored link leaves the player waiting without control, leadership or credit until safe entry in v0.5.5-b."],"c":[0,[]]},
+  {"a":"sync","h":"13 · Recover from Steam outages","d":["S32","S51"],"p":"Interrupt Steam with working gameplay links. Keep both players active and reject unauthenticated joins. Restore lobby routing automatically on recovery.","l":["Repeat with a broken gameplay link and apply Step 12. Check the current server ID before reconnecting, whether it changed or stayed the same."],"c":[0,[]]},
+  {"a":"play","h":"14 · Continue when either game closes","d":["S12","S13","S34","D5"],"p":"Close P1’s game while the server runs. Verify P2 leads ordinary play. Use a controlled native run end to verify P2 returns to the airship, prepares and waits. Only P1 can start the next run.","l":["Reverse the exit and verify P1 continues. Keep mandatory story holds and credit delivery in v0.5.3-b. Preserve the server’s authority after lobby ownership changes."],"c":[0,[]]},
+  {"a":"sync","h":"15 · Distinguish empty and inactive sessions","d":["S11","S51"],"p":"Drop both links together and at staggered times. Log connected players, active participants and reservations separately. A connected waiting player prevents the empty timer.","l":["Outside combat, freeze and start the timer immediately on loss of the last connection, even during link retries. Check initial waiting, reconnection stopping the timer, the 15-minute default, unlimited waiting and safe timeout. Encounter resets follow in v0.5.5-b."],"c":[0,[]]},
+  {"a":"play","h":"16 · Vote to pause and resume","d":["S38","S39"],"p":"Keep personal settings, equipment and inventory menus local. Require both active votes to pause and both confirmations to resume. A solo player controls pause and resume alone.","l":["Cancel the three-second countdown, lose a voter and repeat with a waiting connection. Recalculate active votes and resolve safety pauses first."],"c":[0,[]]},
+  {"a":"play","h":"17 · Cancel pending requests on departure","d":["S12","S43","D5"],"p":"Disconnect P1 during a pending pause. Cancel the request and transfer gameplay leadership to P2 immediately. Preserve required holds and safety pauses.","l":["Check that delayed confirmations cannot revive the vote. Test queued Save & Quit and completion of committed room transitions exactly once in v0.5.3-b."],"c":[0,[]]},
+  {"a":"sync","h":"18 · Protect host recovery controls","d":["S15","S24","S44"],"p":"With P1 absent, fail a save and let P2 retry or leave. Fail both room checkpoints and show P2 the rollback problem with options to wait or leave.","l":["Only P1 may discard recovery data, approve a major rollback or stop hosting. Ask P1 to confirm Stop Hosting while P2 is connected. Test cancellation. Preserve recovery data across waits and restarts."],"c":[0,[]]},
+  {"a":"test","h":"19 · Run the full regression suite","d":["S01","S10","D7"],"p":"Run the server baseline and all two-client acceptance scenarios together on the candidate build. Include recorded latency, failures, repeated launches and both exit directions.","l":["Inspect both windows, all three logs and save comparisons. Record resource use at native timing, failures, fixes and affected retests. Keep two-PC release checks separate."],"c":[0,[]]},
+  {"a":"test","h":"20 · Decide whether combat can begin","d":["S01","D7"],"p":"Review the build and evidence for every step. Verify unattended tutorial waiting, known prompts, loads and pauses. Unknown blocking prompts must pause safely. Confirm the server Noah cannot be targeted, collide, collect loot or fire triggers.","l":["Require two playable clients on one server, distant triggers from each and continued ordinary play after either exits. Stop on a failed or missing check. Record a sandbox pass before v0.5.2-b."],"c":[0,[]]},
   {a:'test',h:'v0.5.2-b · Extend test commands for combat',c:[0,[]],d:[],p:'Jump to a chosen room, spawn a specific enemy, freeze or clear a room, list and grant passives, items and gold. Compare enemy IDs across all processes.'},
   {a:'test',h:'v0.5.2-b · Compare enemies on all three processes',c:[0,[]],d:[],p:'The enemy comparison used by the spawning checks compares two games today. Extend it to compare the server with P1’s game and with P2’s game in the same room.',l:['Same enemy IDs, names and HP in all three; none missing, no extras','After a clear, all three report zero living enemies']},
   {a:'test',h:'v0.5.2-b · Server-only enemy spawning',c:[0,[]],d:[],p:'Only the server decides which enemies exist. Players’ games never spawn their own; they show what the server sends. The server has no real player in its world, so use the trigger reports from v0.5.1-b.',l:['Check ordinary enemies, fliers and a boss with repeated summons. Trigger waves from either player, and check the server’s own Noah never triggers one','Disable independent spawns on receiving clients. Match each live ID, type and HP after spawns, summons and hits','Check movement, deaths and loot. After a clear, every process must report zero living enemies','Missing IDs, duplicates or incomplete reports block a pass. Repeat after integration']},
@@ -847,7 +868,7 @@ function movePin(icon){
 function selectMile(index){
  const m=miles[index];
  [...map.children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
- document.querySelector('.detail').innerHTML=`<b>${m.v} · ${status(m)}${index===0?' · '+average+'%':''}</b> ${esc(notes[index])}`;
+ document.querySelector('.detail').innerHTML=`<b>${m.v} · ${status(m)}${index<2?' · '+averages[index]+'%':''}</b> ${esc(notes[index])}`;
  movePin(map.children[index].querySelector('i'));
  reveal(document.querySelector('.detail'));
 }
@@ -873,24 +894,30 @@ selectMile(Math.max(0,miles.findIndex(m=>m.s==='now'||m.s==='paused')));
 
 }
 
-const current=work.now;
-const average=Math.round(current.reduce((sum,w)=>sum+w.c[0],0)/current.length);
-document.getElementById('estimate').textContent=average+'% estimated';
-document.getElementById('fill').style.width=average+'%';
-document.getElementById('closed').textContent=current.filter(w=>w.c[0]===100).length+' of '+current.length+' steps closed';
-document.querySelector('.jump').innerHTML=current.map(w=>'<a href="#step-'+w.h.slice(0,2)+'"><span>'+esc(w.h)+'</span><b>'+w.c[0]+'%</b></a>').join('');
+const clientSteps=work.next.filter(w=>/^\d{2} · /.test(w.h));
+function renderProgress(id,steps,prefix){
+ const panel=document.getElementById(id);
+ const average=Math.round(steps.reduce((sum,w)=>sum+w.c[0],0)/steps.length);
+ panel.querySelector('.prog b').textContent=average+'% estimated';
+ panel.querySelector('.bar i').style.width=average+'%';
+ panel.querySelector('strong').textContent=steps.filter(w=>w.c[0]===100).length+' of '+steps.length+' steps closed';
+ panel.querySelector('.jump').innerHTML=steps.map(w=>'<a href="#'+prefix+w.h.slice(0,2)+'"><span>'+esc(w.h)+'</span><b>'+w.c[0]+'%</b></a>').join('');
+ return average;
+}
+const averages=[renderProgress('server-progress',work.now,'step-'),renderProgress('client-progress',clientSteps,'client-step-')];
 showTrack();
 
 /* lanes */
 const lanesEl=document.getElementById('lanes');
-lanesEl.innerHTML=['now','next','later'].map(k=>`<div class="lane" style="--tone:${C[k]}"><h3><span class="gem" style="background:${C[k]}"></span>${L[k]}${k==='now'?' · v0.5.0-b':''}</h3>${
- work[k].map(w=>`<article ${k==="now"?`id="step-${w.h.slice(0,2)}"`:""} class="card" data-a="${w.a}"><h4>${esc(w.h)}</h4>${k==="now"?"":`<p>${esc(w.p)}</p>`}${w.c?`<div class="prog" aria-label="${w.c[0]}% complete"><div class="bar"><i style="width:${w.c[0]}%"></i></div><b>${w.c[0]}% ${k==="now"?(w.c[0]===100?"complete":"estimated"):"done"}</b></div>${w.c[1].length?`<p class="oldh">Completed work</p><ul class="did">${w.c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${w.c[2]&&w.c[2].length?`<p class="oldh">Built before the third copy, not yet retested</p><ul class="todo old">${w.c[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}${
-  (w.defects||[]).map(([test,detail])=>`<p class="risk defect"><b>Confirmed defect · ${esc(test)}</b><br>${esc(detail)}</p>`).join("")}${w.risk?`<p class="risk"><b>Risk to verify</b> · ${esc(w.risk)}</p>`:""}${w.reuse?`<p class="reuse"><b>Reusable</b> · ${esc(w.reuse)}</p>`:""}${k==="now"&&w.l?.length?"<p class=oldh>Remaining checks</p>":""}${  w.l?`<ul class="todo">${w.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="tags"><span class="tag st" style="background:${C[k]}">${L[k]}</span>${
-  w.d.map(d=>d.startsWith("S")?`<a class="tag" href="#${d.slice(0,3)}">${esc(d)}</a>`:`<span class="tag">${d}</span>`).join('')}</div>${k==="now"?`<a class="return" href="#server-progress">↑ Server progress</a>`:""}</article>`).join('')}</div>`).join('');
+lanesEl.innerHTML=['now','next','later'].map(k=>`<div class="lane" style="--tone:${C[k]}"><h3><span class="gem" style="background:${C[k]}"></span>${L[k]}${k==='now'?' · v0.5.0-b':k==='next'?' · v0.5.1-b':''}</h3>${
+ work[k].map(w=>`${k==='next'&&w===work.next[clientSteps.length]?'<h3>Next · v0.5.2-b onward</h3>':""}<article ${k==="now"?`id="step-${w.h.slice(0,2)}"`:clientSteps.includes(w)?`id="client-step-${w.h.slice(0,2)}"`:""} class="card" data-a="${w.a}"><h4>${esc(w.h)}</h4>${k==="now"?"":`<p>${esc(w.p)}</p>`}${w.c?`<div class="prog" aria-label="${w.c[0]}% complete"><div class="bar"><i style="width:${w.c[0]}%"></i></div><b>${w.c[0]}% ${k==="now"||clientSteps.includes(w)?(w.c[0]===100?"complete":"estimated"):"done"}</b></div>${w.c[1].length?`<p class="oldh">Completed work</p><ul class="did">${w.c[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${w.c[2]&&w.c[2].length?`<p class="oldh">Built before the third copy, not yet retested</p><ul class="todo old">${w.c[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}`:''}${
+  (w.defects||[]).map(([test,detail])=>`<p class="risk defect"><b>Confirmed defect · ${esc(test)}</b><br>${esc(detail)}</p>`).join("")}${w.risk?`<p class="risk"><b>Risk to verify</b> · ${esc(w.risk)}</p>`:""}${w.reuse?`<p class="reuse"><b>Reusable</b> · ${esc(w.reuse)}</p>`:""}${(k==="now"||clientSteps.includes(w))&&w.l?.length?"<p class=oldh>Remaining checks</p>":""}${  w.l?`<ul class="todo">${w.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="tags"><span class="tag st" style="background:${C[k]}">${L[k]}</span>${
+  w.d.map(d=>d.startsWith("S")?`<a class="tag" href="#${d.slice(0,3)}">${esc(d)}</a>`:`<span class="tag">${d}</span>`).join('')}</div>${k==="now"?`<a class="return" href="#server-progress">↑ Server progress</a>`:clientSteps.includes(w)?`<a class="return" href="#client-progress">↑ Two-client progress</a>`:""}</article>`).join('')}</div>`).join('');
 
 const progressPanel=document.getElementById('server-progress');
 const nowHeading=lanesEl.querySelector('.lane h3');
 nowHeading.after(progressPanel);
+lanesEl.children[1].querySelector('h3').after(document.getElementById('client-progress'));
 
 function showDecision(){
   if(!/^#S[0-9]{2}$/.test(location.hash))return;
@@ -914,13 +941,15 @@ let saved='all';try{saved=localStorage.getItem('roadmap-filter')||'all'}catch(e)
 if(btns.some(b=>b.dataset.f===saved))setF(saved);
 
 function showStep(){
- if(location.hash==='#server-progress'){
+ if(['#server-progress','#client-progress'].includes(location.hash)){
+   const progressPanel=document.querySelector(location.hash);
    if(progressPanel.closest('.lane').hidden)setF('all');
    progressPanel.scrollIntoView({block:'start'});
    return;
  }
- if(!/^#step-(0[1-9]|1[0-7])$/.test(location.hash))return;
+ if(!/^#(client-)?step-\d{2}$/.test(location.hash))return;
  const card=document.getElementById(location.hash.slice(1));
+ if(!card)return;
  if(card.classList.contains('hidden'))setF('all');
  card.scrollIntoView({block:'start'});
 }
