@@ -422,7 +422,7 @@ html{scroll-padding-top:100px}
     <aside class="trial" id="client-progress" aria-labelledby="client-title">
       <div class="trial-title"><h4 id="client-title">v0.5.1-b · Two clients</h4><strong></strong></div>
       <div class="prog"><div class="bar"><i></i></div><b></b></div>
-      <p>Each of the 20 steps contributes 5% when complete. Steps 01 to 07, the three-process test setup, hosting from the launcher, following P1 through the tutorial, routing the lobby to the server, checking who can join, admitting two players in town and starting each run manually, passed in the sandbox. Both games can join one hosted world, and each player has a slot and a character there. Only P1 starts a run. They cannot move or play through it yet. Earlier prototype results remain available for comparison.</p>
+      <p>Each of the 20 steps contributes 5% when complete. All 20 passed in the sandbox. Two players join one hosted world, move through town and rooms, trigger encounters and pause together, and each can go on when the other leaves. Only P1 starts a run. Combat and loot come with v0.5.2-b. Earlier prototype results remain available for comparison.</p>
       <p>For every step, record the build, setup, expected and observed results, save integrity and targeted regression checks. Run the full suite in Step 19. Repeat with a Steam friend on a second PC before release.</p>
       <details><summary>Jump to a step · All 20 estimates</summary><div class="jump"></div></details>
     </aside>
@@ -673,7 +673,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 
 const serverMiles=[
  {v:'v0.5.0-b',t:'Headless server',s:'done'},
- {v:'v0.5.1-b',t:'Two clients',s:'now'},
+ {v:'v0.5.1-b',t:'Two clients',s:'done'},
  {v:'v0.5.2-b',t:'Combat & rooms',s:'next'},
  {v:'v0.5.3-b',t:'Full-stage test',s:'next'},
  {v:'v0.5.4-b',t:'Downed players',s:'later'},
@@ -681,7 +681,7 @@ const serverMiles=[
  {v:'v0.5.6-b',t:'Steam invites',s:'later'}];
 const serverNotes=[
  'All 17 steps passed in the isolated server sandbox, including startup, recovery, a full stage, boss defeat and the next transition.',
- 'Connect both playable clients to the server. Verify stable identities, an invited friend, input, movement and distant encounter triggers before combat integration.',
+ 'All 20 steps passed in the sandbox on one PC. Two players join one server, move, trigger distant encounters, pause together and keep playing when the other leaves. Combat comes next.',
  'Check room changes, enemy targeting, damage, deaths and loot on both clients. Compare both clients with the server log.',
  'Complete a multiplayer stage, boss, payouts and return to town. Restore both participants from a stopped session.',
  'Let the survivor lead while the server continues the fight. Verify revivals and shared defeat.',
@@ -732,7 +732,7 @@ const work={
   {"a":"play","h":"17 · Cancel pending requests on departure","d":["S12","S43","D5"],"p":"Disconnect P1 during a pending pause. Cancel the request and transfer gameplay leadership to P2 immediately. Preserve required holds and safety pauses.","l":[],"c":[100,["If P1 leaves or loses connection before play has paused, the pause request ends and P2 leads at once. It doesn’t matter who asked, whether both had already agreed, or whether the pause was just opening. P2 is told, and can pause alone with a new request.","Votes that arrive late can’t bring the request back, even after P1 returns. A new request needs both players again.","A pause that has already begun stays, and P2 can end it alone. A failed save or a menu the server does not know still waits for the host. Leading doesn’t let P2 start a run.","All 24 checks passed on one PC, with a lost connection, a deliberate exit and P1’s game closing during a run. Queued Save & Quit and room transitions follow in v0.5.3-b."]]},
   {"a":"sync","h":"18 · Protect host recovery controls","d":["S15","S24","S44"],"p":"With P1 absent, fail a save and let P2 retry or leave. Fail both room checkpoints and show P2 the rollback problem with options to wait or leave.","l":[],"c":[100,["If a save fails while P1 is away, P2 is told and can have it tried again, or leave. While P1 is taking part, only P1 decides.","If both room checkpoints are damaged after a restart, P2 is told and can wait or leave. Only P1 can go back to the stage backup, in the launcher. Waiting, restarting and saying No approve nothing, and the damaged files are kept.","Save & Quit, Give Up and End at checkpoint now name the connected friend and ask first. No changes nothing.","While a failed save waits for a decision, the game now pauses for both players until the save succeeds.","All 27 checks passed on one PC. Still open: if P1’s game is closed when the server restarts, P2 can’t find the server until it is open again."]]},
   {"a":"test","h":"19 · Run the full regression suite","d":["S01","S10","D7"],"p":"Run the server baseline and all two-client acceptance scenarios together on the candidate build. Include recorded latency, failures, repeated launches and both exit directions.","l":[],"c":[100,["All server and two-player tests in this suite passed on one build. The original saves stayed unchanged and the mod logged no errors.","The exit test needed three runs. A dropped Steam connection and a graphics driver failure on the test PC stopped the first two. Nothing in the mod or launcher had to change.","On a simulated slow connection (100 ms each way) the other player appears about 0.4 seconds behind. On a very bad one (250 ms, 10% loss) it is about 0.7 seconds.","The server uses about 1.4 processor cores and 0.8 GB of memory. Each player’s game uses about half a core.","One early test from December 16 no longer fits how the server restores saves, so it isn’t part of the suite. Restoring health, potions and opened chests after Save & Quit still needs its own test in v0.5.3-b.","All on one PC. Play across two PCs is checked before release."]]},
-  {"a":"test","h":"20 · Decide whether combat can begin","d":["S01","D7"],"p":"Review the build and evidence for every step. Verify unattended tutorial waiting, known prompts, loads and pauses. Unknown blocking prompts must pause safely. Confirm the server Noah cannot be targeted, collide, collect loot or fire triggers.","l":["Require two playable clients on one server, distant triggers from each and continued ordinary play after either exits. Stop on a failed or missing check. Record a sandbox pass before v0.5.2-b."],"c":[0,[]]},
+  {"a":"test","h":"20 · Decide whether combat can begin","d":["S01","D7"],"p":"Review the build and evidence for every step. Verify unattended tutorial waiting, known prompts, loads and pauses. Unknown blocking prompts must pause safely. Confirm the server Noah cannot be targeted, collide, collect loot or fire triggers.","l":[],"c":[100,["Combat work may begin. Every condition for it passed in the sandbox, with evidence.","The review found one defect. An unknown window on the server stopped neither the world nor the players’ games. Now everyone stands still, both players are told, and play goes on once the window is gone.","A second review found that the server let nobody back in if such a window closed after both players had left. That is corrected too.","With two players connected, the server’s own Noah was hit, given gold and put onto players, enemies and an item. It takes nothing and triggers nothing.","Enemies on the server do not act yet. Whom they choose is among the first checks of v0.5.2-b.","The new check and all affected tests passed on the final build. All on one PC. Play across two PCs is checked before release."]]},
  ],
  next:[
   {a:'test',h:'v0.5.2-b · Extend test commands for combat',c:[0,[]],d:[],p:'Jump to a chosen room, spawn a specific enemy, freeze or clear a room, list and grant passives, items and gold. Compare enemy IDs across all processes.'},
@@ -794,7 +794,6 @@ const open=[
  'v0.5.3-b · S46 and S48 · How can P2 keep the victory while P1 waits to see the scene? Native clearance and credit follow the scene. Verify a safe re-entry point before choosing a solution.',
  'v0.5.3-b · S49 · Can an interrupted scene replay without duplicating flags, boss counts or awards? Compare with uninterrupted completion.',
  'S05 and S36 · Test seed initialization failure and verify a failed save cannot advance room metadata. Preserve the prior matching world and checkpoint.',
- 'v0.5.1-b · Verify both real clients can trigger distant encounters and continue after the other client closes. Test loss detection separately from the 15-minute empty-session timer.',
  'Difficulty: how should a mid-fight roster change affect current and maximum boss HP?',
  'D6: where the difficulty slider lives, its range and its default.',
  'D9: how many seconds the pull on hit lasts (tune in testing).',
@@ -880,7 +879,7 @@ function movePin(icon){
 function selectMile(index){
  const m=miles[index];
  [...map.children].forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
- document.querySelector('.detail').innerHTML=`<b>${m.v} · ${status(m)}${index<2?' · '+averages[index]+'%':''}</b> ${esc(notes[index])}${index===0?' <a href="#server-progress">View completed steps</a>':index===1?' <a href="#client-step-20">Go to Step 20</a>':''}`;
+ document.querySelector('.detail').innerHTML=`<b>${m.v} · ${status(m)}${index<2?' · '+averages[index]+'%':''}</b> ${esc(notes[index])}${index===0?' <a href="#server-progress">View completed steps</a>':index===1?' <a href="#client-progress">View completed steps</a>':''}`;
  movePin(map.children[index].querySelector('i'));
  reveal(document.querySelector('.detail'));
 }
@@ -902,7 +901,7 @@ miles.forEach((m,i)=>{
  map.append(button);
  reveal(badge,i*55);
 });
-selectMile(Math.max(0,miles.findIndex(m=>m.s==='now'||m.s==='paused')));
+selectMile(Math.max(0,miles.findIndex(m=>m.s==='now'||m.s==='paused'||m.s==='next')));
 
 }
 
@@ -928,7 +927,7 @@ function renderCards(k){
 }
 const archive=document.getElementById('server-archive');
 document.getElementById('server-cards').innerHTML=renderCards('done');
-lanesEl.innerHTML=['now','next','later'].map(k=>`<div class="lane" style="--tone:${C[k]}"><h3><span class="gem" style="background:${C[k]}"></span>${L[k]}${k==='now'?' · v0.5.1-b':k==='next'?' · v0.5.2-b onward':''}</h3>${renderCards(k)}</div>`).join('');
+lanesEl.innerHTML=['now','next','later'].map(k=>`<div class="lane" style="--tone:${C[k]}"><h3><span class="gem" style="background:${C[k]}"></span>${L[k]}${k==='now'?' · v0.5.1-b complete':k==='next'?' · v0.5.2-b onward':''}</h3>${renderCards(k)}</div>`).join('');
 lanesEl.querySelector('.lane h3').after(document.getElementById('client-progress'));
 
 function showDecision(){
